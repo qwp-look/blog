@@ -167,6 +167,11 @@ main.container {
   height: 56px;
 }
 
+.footer-links {
+  display: inline-flex;
+  gap: 14px;
+}
+
 /* ---------- home / lists ---------- */
 
 .hero {

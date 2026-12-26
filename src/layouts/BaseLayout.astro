@@ -72,7 +72,10 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     <footer class="site-footer">
       <div class="footer-inner">
         <span>© {new Date().getFullYear()} {siteTitle}</span>
-        <span><a href="/rss.xml">RSS</a></span>
+        <span class="footer-links">
+          <a href="/admin/" title="内容管理">管理</a>
+          <a href="/rss.xml">RSS</a>
+        </span>
       </div>
     </footer>
 
