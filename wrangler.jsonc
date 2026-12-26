@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers 静态资源部署配置（只托管构建产物 dist/，不含 Worker 脚本）
+  "name": "qwplook-blog",
+  "compatibility_date": "2026-12-26",
+  "assets": {
+    "directory": "./dist"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
