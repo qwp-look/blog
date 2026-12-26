@@ -1,0 +1,71 @@
+# Pages CMS 配置（https://app.pagescms.org）
+# 与站点现有内容结构对应：文章集合 src/content/posts、上传图 public/images、站点设置 src/data/site.json
+
+media:
+  input: public/images
+  output: /images
+
+content:
+  - name: posts
+    label: 文章
+    type: collection
+    path: src/content/posts
+    view:
+      fields: [title, pubDate, draft]
+      default: { sort: pubDate, order: desc }
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+      - name: description
+        label: 摘要
+        type: text
+        description: 显示在首页卡片和 RSS 里
+      - name: pubDate
+        label: 发布日期
+        type: date
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+      - name: draft
+        label: 草稿（不发布）
+        type: boolean
+        default: false
+      - name: cover
+        label: 封面图
+        type: image
+        description: 每篇文章的顶部封面；留空则用在「站点设置」里的默认封面
+      - name: body
+        label: 正文
+        type: rich-text
+        description: 支持 Markdown 与 $公式$
+
+  - name: settings
+    label: 站点设置
+    type: file
+    path: src/data/site.json
+    fields:
+      - name: backgrounds
+        label: 外观与背景图
+        type: object
+        fields:
+          - name: home
+            label: 首页顶部大图
+            type: image
+          - name: articles
+            label: 文章列表页顶部
+            type: image
+          - name: post
+            label: 文章默认封面
+            type: image
+          - name: photos
+            label: 相册页顶部
+            type: image
+          - name: about
+            label: 关于页顶部
+            type: image
+          - name: site
+            label: 整站固定底图（留空关闭）
+            type: image
