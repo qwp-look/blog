@@ -1,0 +1,10 @@
+{
+  "backgrounds": {
+    "site": "",
+    "home": "/images/bg/home.jpg",
+    "articles": "/images/bg/articles.jpg",
+    "post": "/images/bg/post.jpg",
+    "photos": "/images/bg/photos.jpg",
+    "about": "/images/bg/about.jpg"
+  }
+}

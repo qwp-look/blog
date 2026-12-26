@@ -42,3 +42,21 @@ collections:
         label: 正文
         widget: markdown
         hint: '支持 Markdown、$公式$ 与直接写 JSX/SVG 等 MDX 内容'
+
+  - name: settings
+    label: 站点设置
+    files:
+      - name: appearance
+        label: 外观与背景图
+        file: /src/data/site.json
+        fields:
+          - name: backgrounds
+            label: 背景图
+            widget: object
+            fields:
+              - { name: home, label: 首页顶部大图, widget: string, required: false, hint: '例如 /images/bg/home.jpg；留空 '' 则用渐变色' }
+              - { name: articles, label: 文章列表页顶部, widget: string, required: false }
+              - { name: post, label: '文章默认封面（文章里设置了「封面图」则优先用文章的）', widget: string, required: false }
+              - { name: photos, label: 相册页顶部, widget: string, required: false }
+              - { name: about, label: 关于页顶部, widget: string, required: false }
+              - { name: site, label: '整站固定底图（留空关闭）', widget: string, required: false, hint: '淡色铺在整个页面后面，建议用低对比度的大图' }

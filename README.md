@@ -100,7 +100,7 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
 
 ## 图片背景（各处的背景图）
 
-在 `src/consts.ts` 的 `BACKGROUNDS` 里统一配置：
+在后台「**站点设置 → 外观与背景图**」里直接填写各位置图片路径（保存后自动部署）；数据存放在 `src/data/site.json`，`src/consts.ts` 只是转发导出。每个键的位置与默认文件：
 
 | 键 | 位置 | 默认文件 |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
 | `about` | 关于页顶部 | `public/images/bg/about.jpg` |
 
 - 换图最省事：**直接用同名文件覆盖 `public/images/bg/` 里的图片**（建议宽度 1600–2000px、横图）。
-- 或改 `src/consts.ts` 里对应的路径（文件放 `public/images/` 下，写 `/images/xxx.jpg`；留空 `''` 则退回渐变色）。
+- 或改 `src/data/site.json`（等价于后台「站点设置 → 外观与背景图」；文件放 `public/images/` 下，写 `/images/xxx.jpg`；留空 `''` 则退回渐变色）。
 - 单篇文章想用不同封面：在后台文章设置里的「封面图」填 `/images/xxx.jpg`，或 frontmatter 写 `cover: /images/xxx.jpg`。
 - 文字层自带暗色渐变遮罩保证可读性；深色模式自动适配。
 
