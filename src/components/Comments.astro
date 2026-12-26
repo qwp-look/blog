@@ -1,0 +1,48 @@
+---
+import 'artalk/dist/Artalk.css';
+
+interface Props {
+  server?: string;
+  site?: string;
+}
+
+const { server, site = '我的博客' } = Astro.props;
+const enabled = Boolean(server && server.trim());
+---
+
+{
+  enabled && (
+    <section class="comments" aria-label="评论">
+      <h2>评论</h2>
+      <div id="artalk-comments" data-server={server} data-site={site} />
+      <p class="comments-status" id="artalk-status">
+        评论加载中…
+      </p>
+    </section>
+  )
+}
+
+<script>
+  import Artalk from 'artalk';
+
+  const el = document.querySelector<HTMLElement>('#artalk-comments');
+  if (el) {
+    const status = document.getElementById('artalk-status');
+    try {
+      const artalk = new Artalk({
+        el: '#artalk-comments',
+        server: el.dataset.server ?? '',
+        site: el.dataset.site ?? '我的博客',
+        pageKey: location.pathname,
+        pageTitle: document.title,
+        darkMode: 'inherit',
+      });
+      // 组件实例化成功就移除“加载中”，加载失败会由 Artalk 自身提示
+      void artalk;
+      status?.remove();
+    } catch (err) {
+      if (status) status.textContent = '评论加载失败，稍后刷新再试。';
+      console.error('[artalk]', err);
+    }
+  }
+</script>

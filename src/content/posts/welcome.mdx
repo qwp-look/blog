@@ -1,0 +1,42 @@
+---
+title: 欢迎来到我的博客
+description: 一篇示例文章：写文字、写公式，还能直接嵌入可交互的小程序。
+pubDate: 2026-12-26
+tags: [公告, 示例]
+---
+
+import ParabolaPlayground from '../../components/ParabolaPlayground.astro';
+
+这里是用 **Astro + MDX** 搭的博客。每篇文章就是 `src/content/posts/` 下的一个文件：普通文章用 `.md`，需要嵌交互组件就用 `.mdx`。
+
+## 写文字
+
+标题、加粗、列表、引用、代码块、表格都可以直接写。下面是代码块：
+
+```python
+def area(a: float, b: float, cx: float, cy: float) -> float:
+    """椭圆上一点与两焦点围成的三角形面积（焦点三角形）。"""
+    return b * b * abs(cx) / a
+```
+
+## 写公式
+
+行内公式比如 $e^{i\pi} + 1 = 0$，块级公式：
+
+$$
+\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1 \qquad (a > b > 0)
+$$
+
+## 嵌入 H5 交互组件
+
+下面这一块不是截图，也不是外链 iframe，而是一个真正的 Canvas 组件，直接写在文章里——拖动滑块改变 $a, b, c$，观察抛物线 $y = ax^2 + bx + c$ 的开口、顶点与判别式：
+
+<ParabolaPlayground />
+
+组件源码在 `src/components/ParabolaPlayground.astro`，本篇文章里只写了一行 `<ParabolaPlayground />` 就嵌进来了。
+
+## 小提示
+
+- 这篇的源文件是 `src/content/posts/welcome.mdx`，改完保存，页面会热更新。
+- 想加新文章，就在同一个目录新建 `my-post.md` 或 `my-post.mdx`。
+- 只想在自己机器上看草稿，可以在 frontmatter 里加 `draft: true`。

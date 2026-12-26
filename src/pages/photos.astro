@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const modules = import.meta.glob('/src/assets/photos/*.{jpg,jpeg,png,webp}', {
+  eager: true,
+}) as Record<string, { default: ImageMetadata }>;
+
+const photos = Object.entries(modules)
+  .map(([path, mod]) => ({ src: mod.default, name: path.split('/').pop() ?? '' }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<BaseLayout title="相册" description="照片墙。">
+  <h1 class="page-title">相册</h1>
+  <p class="page-desc">
+    把照片放进 <code>src/assets/photos/</code>，重新构建后自动出现在这里，按文件名排序；构建时自动压缩并生成多尺寸。
+  </p>
+
+  <div class="photo-grid">
+    {
+      photos.map((photo) => (
+        <button type="button" class="photo-item" data-full={photo.src.src} aria-label={`查看大图：${photo.name}`}>
+          <Image
+            src={photo.src}
+            alt={photo.name}
+            widths={[400, 800, 1200]}
+            sizes="(max-width: 640px) 100vw, 33vw"
+            format="webp"
+            loading="lazy"
+          />
+        </button>
+      ))
+    }
+  </div>
+
+  <dialog id="lightbox" class="lightbox">
+    <img id="lightbox-img" alt="" />
+  </dialog>
+
+  <script>
+    const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
+    const img = document.getElementById('lightbox-img') as HTMLImageElement | null;
+    document.querySelectorAll<HTMLButtonElement>('.photo-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!dialog || !img) return;
+        img.src = btn.dataset.full ?? '';
+        dialog.showModal();
+      });
+    });
+    dialog?.addEventListener('click', () => dialog.close());
+  </script>
+</BaseLayout>

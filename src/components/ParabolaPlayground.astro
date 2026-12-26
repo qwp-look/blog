@@ -1,0 +1,174 @@
+<div class="playground" data-playground>
+  <div class="playground-canvas-wrap">
+    <canvas width="720" height="420" aria-label="抛物线交互演示"></canvas>
+  </div>
+  <div class="playground-controls">
+    <label>
+      <span>a</span>
+      <input data-k="a" type="range" min="-2" max="2" step="0.1" value="0.5" />
+      <output data-out="a">0.5</output>
+    </label>
+    <label>
+      <span>b</span>
+      <input data-k="b" type="range" min="-4" max="4" step="0.1" value="-1" />
+      <output data-out="b">-1.0</output>
+    </label>
+    <label>
+      <span>c</span>
+      <input data-k="c" type="range" min="-4" max="4" step="0.1" value="-2" />
+      <output data-out="c">-2.0</output>
+    </label>
+  </div>
+  <p class="playground-readout" data-readout></p>
+</div>
+
+<script>
+  type Values = { a: number; b: number; c: number };
+
+  const X_MIN = -6;
+  const X_MAX = 6;
+  const Y_MIN = -7;
+  const Y_MAX = 7;
+
+  function init(root: HTMLElement) {
+    const canvas = root.querySelector('canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const values: Values = { a: 0.5, b: -1, c: -2 };
+    const readout = root.querySelector<HTMLElement>('[data-readout]');
+    const inputs = Array.from(root.querySelectorAll<HTMLInputElement>('input[data-k]'));
+
+    const fmt = (n: number) => (Math.abs(n) < 1e-9 ? 0 : n).toFixed(2);
+
+    function draw() {
+      const cs = getComputedStyle(canvas);
+      const colors = {
+        bg: cs.getPropertyValue('--pg-bg').trim() || '#ffffff',
+        grid: cs.getPropertyValue('--pg-grid').trim() || '#e5e7eb',
+        axis: cs.getPropertyValue('--pg-axis').trim() || '#9ca3af',
+        text: cs.getPropertyValue('--pg-text').trim() || '#6b7280',
+        curve: cs.getPropertyValue('--pg-curve').trim() || '#3b6ef6',
+        vertex: cs.getPropertyValue('--pg-vertex').trim() || '#e0483e',
+      };
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 720;
+      const h = canvas.clientHeight || Math.round(w * 0.58);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const px = (x: number) => ((x - X_MIN) / (X_MAX - X_MIN)) * w;
+      const py = (y: number) => h - ((y - Y_MIN) / (Y_MAX - Y_MIN)) * h;
+
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // 网格
+      ctx.strokeStyle = colors.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = Math.ceil(X_MIN); x <= X_MAX; x++) {
+        ctx.moveTo(px(x), 0);
+        ctx.lineTo(px(x), h);
+      }
+      for (let y = Math.ceil(Y_MIN); y <= Y_MAX; y++) {
+        ctx.moveTo(0, py(y));
+        ctx.lineTo(w, py(y));
+      }
+      ctx.stroke();
+
+      // 坐标轴
+      ctx.strokeStyle = colors.axis;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, py(0));
+      ctx.lineTo(w, py(0));
+      ctx.moveTo(px(0), 0);
+      ctx.lineTo(px(0), h);
+      ctx.stroke();
+
+      // 刻度
+      ctx.fillStyle = colors.text;
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let x = Math.ceil(X_MIN); x <= X_MAX; x++) {
+        if (x === 0) continue;
+        ctx.fillText(String(x), px(x), Math.min(h - 16, py(0) + 6));
+      }
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let y = Math.ceil(Y_MIN); y <= Y_MAX; y++) {
+        if (y === 0) continue;
+        ctx.fillText(String(y), Math.max(22, px(0) - 6), py(y));
+      }
+
+      // 抛物线
+      const { a, b, c } = values;
+      ctx.strokeStyle = colors.curve;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      const steps = 360;
+      let started = false;
+      for (let i = 0; i <= steps; i++) {
+        const x = X_MIN + ((X_MAX - X_MIN) * i) / steps;
+        const y = a * x * x + b * x + c;
+        const cy = py(y);
+        if (cy < -4000 || cy > h + 4000) {
+          started = false;
+          continue;
+        }
+        if (!started) {
+          ctx.moveTo(px(x), cy);
+          started = true;
+        } else {
+          ctx.lineTo(px(x), cy);
+        }
+      }
+      ctx.stroke();
+
+      // 顶点
+      let info = `y = ${fmt(a)}x² + (${fmt(b)})x + (${fmt(c)})`;
+      if (Math.abs(a) > 1e-9) {
+        const vx = -b / (2 * a);
+        const vy = c - (b * b) / (4 * a);
+        if (vx >= X_MIN && vx <= X_MAX && vy >= Y_MIN && vy <= Y_MAX) {
+          ctx.fillStyle = colors.vertex;
+          ctx.beginPath();
+          ctx.arc(px(vx), py(vy), 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const delta = b * b - 4 * a * c;
+        info += `　顶点 (${fmt(vx)}, ${fmt(vy)})　Δ = b² − 4ac = ${fmt(delta)}`;
+      } else {
+        info += '　a = 0，图象退化为直线';
+      }
+      if (readout) readout.textContent = info;
+    }
+
+    function sync() {
+      inputs.forEach((inp) => {
+        const key = inp.dataset.k as keyof Values;
+        values[key] = parseFloat(inp.value);
+        const out = root.querySelector<HTMLOutputElement>(`output[data-out="${key}"]`);
+        if (out) out.textContent = values[key].toFixed(1);
+      });
+      draw();
+    }
+
+    inputs.forEach((inp) => inp.addEventListener('input', sync));
+    new ResizeObserver(() => draw()).observe(canvas);
+    new MutationObserver(() => draw()).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    sync();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-playground]').forEach(init);
+</script>

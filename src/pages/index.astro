@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const recent = posts.slice(0, 5);
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+  <section class="hero">
+    <h1>你好，这里是 <span class="accent">{SITE_TITLE}</span></h1>
+    <p>写文章、放照片，也可以直接在文章里嵌 H5 交互组件。基于 Astro + MDX，内容都在 git 里。</p>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>最近文章</h2>
+      <a href="/posts/">全部 →</a>
+    </div>
+    <ul class="post-list">
+      {
+        recent.map((post) => (
+          <li>
+            <a class="post-card" href={`/posts/${post.id}/`}>
+              <div class="post-card-title">{post.data.title}</div>
+              <div class="post-card-meta">
+                {fmt(post.data.pubDate)}
+                {post.data.tags.length > 0 && ` · ${post.data.tags.join(' / ')}`}
+              </div>
+              {post.data.description && <p>{post.data.description}</p>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

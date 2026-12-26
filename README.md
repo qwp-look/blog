@@ -1,0 +1,119 @@
+# 我的博客
+
+基于 **Astro + MDX** 的静态个人博客：写文章、发照片、在文章里直接嵌 H5 交互组件。
+
+## 快速开始
+
+需要 Node.js 20+（本机已是 v22）。
+
+```bash
+npm install
+npm run dev      # 本地预览 http://localhost:4321
+npm run build    # 生成静态站点到 dist/
+npm run preview  # 预览构建结果
+```
+
+## 目录结构
+
+```
+src/
+  content/posts/        文章（.md 或 .mdx，文件名即 URL 与排序无关）
+  components/           可嵌入文章的 Astro 组件（示例：ParabolaPlayground.astro）
+  layouts/BaseLayout.astro  全局框架（标题、导航、深浅色切换）
+  pages/                页面路由
+    index.astro         首页（最近文章）
+    posts/index.astro   文章归档
+    posts/[slug].astro  文章详情
+    photos.astro        相册
+    about.astro         关于
+    rss.xml.js          RSS 订阅
+  assets/photos/        相册照片（自动压缩为 WebP）
+  styles/global.css     全局样式与主题变量
+astro.config.mjs        Astro 配置（site、MDX、数学公式、sitemap）
+```
+
+## 写一篇新文章
+
+在 `src/content/posts/` 新建 `my-post.md`：
+
+```md
+---
+title: 文章标题
+description: 一句话摘要（显示在首页卡片和 RSS 里）
+pubDate: 2026-12-26
+tags: [随笔]
+draft: false
+---
+
+正文……
+```
+
+- 路径即 `/posts/my-post/`
+- `draft: true` 的文章只在本机可见，不会进入构建产物与 RSS
+- 公式：行内 `$...$`，块级 `$$...$$`
+
+需要嵌交互组件时把后缀改成 `.mdx`，在开头 import 并在正文写标签：
+
+```mdx
+import ParabolaPlayground from '../../components/ParabolaPlayground.astro';
+
+<ParabolaPlayground />
+```
+
+## 发照片
+
+- **相册页**：图片放进 `src/assets/photos/`，自动压缩、转 WebP、按文件名排序展示在 `/photos/`。
+- **文章里**：放 `public/images/xxx.jpg` 后写 `![说明](/images/xxx.jpg)`；或在 `.mdx` 里 import 后使用 `<img>`。
+- 详情见示例文章 `photos-and-tips.md`。
+
+## 要改的地方
+
+| 改什么 | 在哪 |
+| --- | --- |
+| 博客名字 | `src/layouts/BaseLayout.astro` 的 `siteTitle`，以及 `index.astro`、`about.astro`、`rss.xml.js` |
+| 正式域名 | `astro.config.mjs` 的 `site` |
+| 导航栏 | `BaseLayout.astro` 的 `nav` 数组 |
+| 主题色 / 字体 | `src/styles/global.css` 的 `:root` 变量 |
+| 关于页内容 | `src/pages/about.astro` |
+
+## 部署（三选一，静态产物同一份）
+
+### Cloudflare Pages（推荐）
+
+1. 把 `blog/` 目录推到一个 GitHub 仓库；
+2. Cloudflare 控制台 → Workers & Pages → Create → Pages → 连接到该仓库；
+3. 构建命令 `npm run build`，输出目录 `dist`（Node 版本可用环境变量 `NODE_VERSION=22` 指定）；
+4. 在 Pages 的 Custom domains 里绑定自己的域名，把 `astro.config.mjs` 的 `site` 改成正式域名后重新部署。
+
+### GitHub Pages
+
+仓库 Settings → Pages → Source 选 GitHub Actions，添加官方 Astro workflow 即可。若地址形如 `https://<user>.github.io/<repo>/`，需在 `astro.config.mjs` 同时设置 `base: '/<repo>/'`，且最好绑定自定义域名。
+
+### 自托管到 Altare 沙箱（可选）
+
+```bash
+npm run build
+scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
+```
+
+沙箱里用 Caddy 或 `python3 -m http.server` 起静态服务，并在控制台 Network 里加端口或走 Tunnels 暴露；注意 4 GiB 跑构建偏紧，推荐本地构建、只上传 `dist/`。
+
+## 后端（可选：评论 + 统计）
+
+前端是纯静态站；评论与统计跑在 Altare 沙箱上，经 **Altare Tunnel**（`altr tunnel <端口>`）暴露成 `https://<随机名>.go.altare.global`，前端通过两个环境变量接入，不填则不显示评论、不加载统计脚本，正文不受后端影响。
+
+| 环境变量 | 含义 | 示例 |
+| --- | --- | --- |
+| `PUBLIC_ARTALK_SERVER` | Artalk 评论后端地址（无尾斜杠） | `https://xxx.go.altare.global` |
+| `PUBLIC_GOATCOUNTER_URL` | GoatCounter 统计地址（无尾斜杠） | `https://yyy.go.altare.global` |
+
+本地开发：复制 `.env.example` 为 `.env` 填值；Cloudflare Pages：在项目 Settings → Variables and Secrets 里加同名变量后重新部署。
+
+> 说明：Altare 免费档只支持**快速隧道**（固定随机子域，30 天无人访问会被移除，重新运行 `altr tunnel` 即恢复），不支持把自定义域名绑到隧道上；所以后端地址是 `*.go.altare.global`，前端才是你的 pu.gy 域名。
+
+## 后续可加
+
+- 评论：giscus（基于 GitHub Discussions）或 Artalk（可跑在沙箱上）
+- 搜索：Pagefind（构建后自动建索引，零后端）
+- 统计：GoatCounter / Umami
+- 标签页、分页、友链、留言板

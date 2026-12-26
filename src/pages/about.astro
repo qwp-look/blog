@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="关于" description="关于我和这个博客。">
+  <h1 class="page-title">关于</h1>
+
+  <div class="prose">
+    <p>你好，我是这个博客的主人。这里用来写文章、放照片，也放一些可以直接动手玩的小程序。</p>
+
+    <h2>这个博客是怎么搭的</h2>
+    <ul>
+      <li>静态站生成器：Astro（MDX 支持）</li>
+      <li>文章：<code>src/content/posts/</code> 下的 Markdown / MDX 文件</li>
+      <li>照片：<code>src/assets/photos/</code>，构建时自动压缩为 WebP</li>
+      <li>交互组件：<code>src/components/</code> 下的 Astro 组件，直接写进 MDX 文章</li>
+      <li>公式：KaTeX（支持 <code>$...$</code> 行内与 <code>$$...$$</code> 块级）</li>
+    </ul>
+
+    <h2>联系我</h2>
+    <p>把这里改成你的邮箱或社交账号即可。这个页面在 <code>src/pages/about.astro</code>。</p>
+  </div>
+</BaseLayout>
