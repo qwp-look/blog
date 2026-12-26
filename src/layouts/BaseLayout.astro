@@ -32,7 +32,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     <link rel="alternate" type="application/rss+xml" title={siteTitle} href="/rss.xml" />
     {
       goatcounterUrl && (
-        <script is:inline async src={`${goatcounterUrl}/count.js`} data-goatcounter={`${goatcounterUrl}/count.js`} />
+        <script is:inline async src={`${goatcounterUrl}/count.js`} data-goatcounter={`${goatcounterUrl}/count`} />
       )
     }
     <script is:inline>
