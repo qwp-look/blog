@@ -29,6 +29,7 @@ collections:
     fields:
       - { name: title, label: 标题, widget: string }
       - { name: description, label: 摘要, widget: text, required: false, hint: '显示在首页卡片和 RSS 里' }
+      - { name: cover, label: 封面图, widget: string, required: false, hint: '可留空（用默认封面）；也可填 /images/xxx.jpg' }
       - name: pubDate
         label: 发布日期
         widget: datetime

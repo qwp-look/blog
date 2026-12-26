@@ -1,0 +1,22 @@
+---
+interface Props {
+  title: string;
+  subtitle?: string;
+  image?: string;
+  size?: 'sm' | 'lg';
+}
+
+const { title, subtitle, image, size = 'sm' } = Astro.props;
+const hasImage = Boolean(image && image.trim());
+---
+
+<section
+  class:list={['page-banner', `page-banner--${size}`, { 'page-banner--plain': !hasImage }]}
+  style={hasImage ? `background-image: url('${image}')` : undefined}
+>
+  <div class="page-banner-content">
+    <h1>{title}</h1>
+    {subtitle && <p>{subtitle}</p>}
+    <slot />
+  </div>
+</section>

@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageBanner from '../../components/PageBanner.astro';
+import { BACKGROUNDS } from '../../consts';
 import { getCollection } from 'astro:content';
 
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
@@ -18,8 +20,7 @@ const mmdd = (d: Date) => d.toISOString().slice(5, 10);
 ---
 
 <BaseLayout title="文章" description="全部文章归档。">
-  <h1 class="page-title">文章</h1>
-  <p class="page-desc">共 {posts.length} 篇。</p>
+  <PageBanner title="文章" subtitle={`共 ${posts.length} 篇，按时间倒序整理。`} image={BACKGROUNDS.articles} />
 
   {
     years.map((year) => (

@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBanner from '../components/PageBanner.astro';
+import { BACKGROUNDS } from '../consts';
 ---
 
 <BaseLayout title="关于" description="关于我和这个博客。">
-  <h1 class="page-title">关于</h1>
+  <PageBanner title="关于" subtitle="关于我和这个博客。" image={BACKGROUNDS.about} />
 
   <div class="prose">
     <p>你好，我是这个博客的主人。这里用来写文章、放照片，也放一些可以直接动手玩的小程序。</p>

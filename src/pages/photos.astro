@@ -3,6 +3,8 @@ import { Image } from 'astro:assets';
 import fs from 'node:fs';
 import path from 'node:path';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBanner from '../components/PageBanner.astro';
+import { BACKGROUNDS } from '../consts';
 
 const modules = import.meta.glob('/src/assets/photos/*.{jpg,jpeg,png,webp}', {
   eager: true,
@@ -23,7 +25,7 @@ const plain = fs.existsSync(publicDir)
 ---
 
 <BaseLayout title="相册" description="照片墙。">
-  <h1 class="page-title">相册</h1>
+  <PageBanner title="相册" subtitle="照片墙 · 拍下的与想留住的。" image={BACKGROUNDS.photos} />
   <p class="page-desc">
     两种放法：<code>src/assets/photos/</code>（构建时自动压缩成 WebP 多尺寸）；或在 <a href="/admin/">后台</a> 上传，文件进入
     <code>public/images/</code> 并自动出现在这里。

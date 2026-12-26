@@ -98,6 +98,24 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
 
 沙箱里用 Caddy 或 `python3 -m http.server` 起静态服务，并在控制台 Network 里加端口或走 Tunnels 暴露；注意 4 GiB 跑构建偏紧，推荐本地构建、只上传 `dist/`。
 
+## 图片背景（各处的背景图）
+
+在 `src/consts.ts` 的 `BACKGROUNDS` 里统一配置：
+
+| 键 | 位置 | 默认文件 |
+| --- | --- | --- |
+| `site` | 整站固定底图（淡色铺底，默认关闭） | 空字符串 |
+| `home` | 首页顶部大图 | `public/images/bg/home.jpg` |
+| `articles` | 文章列表页顶部 | `public/images/bg/articles.jpg` |
+| `post` | 文章详情页默认封面（文章 frontmatter 的 `cover` 优先） | `public/images/bg/post.jpg` |
+| `photos` | 相册页顶部 | `public/images/bg/photos.jpg` |
+| `about` | 关于页顶部 | `public/images/bg/about.jpg` |
+
+- 换图最省事：**直接用同名文件覆盖 `public/images/bg/` 里的图片**（建议宽度 1600–2000px、横图）。
+- 或改 `src/consts.ts` 里对应的路径（文件放 `public/images/` 下，写 `/images/xxx.jpg`；留空 `''` 则退回渐变色）。
+- 单篇文章想用不同封面：在后台文章设置里的「封面图」填 `/images/xxx.jpg`，或 frontmatter 写 `cover: /images/xxx.jpg`。
+- 文字层自带暗色渐变遮罩保证可读性；深色模式自动适配。
+
 ## 在线编辑（Sveltia CMS）
 
 后台在 `/admin/`，例如 `https://qwplook-blog.pages.dev/admin/`（正式域名生效后为 `https://qwplook.pu.gy/admin/`）。
