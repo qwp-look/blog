@@ -10,10 +10,10 @@ site_url: https://qwplook.pu.gy
 display_url: https://qwplook.pu.gy
 logo_url: https://qwplook.pu.gy/favicon.svg
 
-# 上传的图片统一进入相册目录：既会出现在 /photos/ 相册页，
-# 也能在文章里以 ../../assets/photos/文件名 引用并被 Astro 自动优化。
-media_folder: /src/assets/photos
-public_folder: ../../assets/photos
+# 上传的图片进入 public/images/，正文中以 /images/文件名 引用；
+# 同时会被 /photos/ 相册页自动收录（见 src/pages/photos.astro）。
+media_folder: /public/images
+public_folder: /images
 
 collections:
   - name: posts

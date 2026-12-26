@@ -35,7 +35,9 @@ import sunset from '../../assets/photos/demo-02.jpg';
 
 放在 `public/` 下的文件会原样复制，不做压缩，记得先自己压一下。
 
-**在线编辑器（Sveltia CMS）上传的图**——会存进 `src/assets/photos/`，插入正文时形如 `![描述](../../assets/photos/xxx.jpg)`，Astro 构建时会自动优化，同时这张图也会出现在相册页。示例：
+**在线编辑器（Sveltia CMS）上传的图**——会存进 `public/images/`，正文里以 `![描述](/images/xxx.jpg)` 引用，原样输出不做压缩，并会自动出现在相册页（建议上传前先把长边缩到 1600px 左右）。
+
+**放进 `src/assets/photos/` 的图**——构建时自动优化为 WebP 多尺寸，在 `.md`/`.mdx` 里用相对路径引用。示例：
 
 ![相册示例图](../../assets/photos/demo-02.jpg)
 

@@ -1,25 +1,37 @@
 ---
 import { Image } from 'astro:assets';
+import fs from 'node:fs';
+import path from 'node:path';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const modules = import.meta.glob('/src/assets/photos/*.{jpg,jpeg,png,webp}', {
   eager: true,
 }) as Record<string, { default: ImageMetadata }>;
 
-const photos = Object.entries(modules)
-  .map(([path, mod]) => ({ src: mod.default, name: path.split('/').pop() ?? '' }))
+const optimized = Object.entries(modules)
+  .map(([p, mod]) => ({ src: mod.default, name: p.split('/').pop() ?? '' }))
   .sort((a, b) => a.name.localeCompare(b.name));
+
+// 在线编辑器（Sveltia CMS）上传的图片存放在 public/images/，构建时直接读取并列入相册
+const publicDir = path.join(process.cwd(), 'public', 'images');
+const plain = fs.existsSync(publicDir)
+  ? fs
+      .readdirSync(publicDir)
+      .filter((f) => /\.(jpe?g|png|webp|gif|avif)$/i.test(f))
+      .sort((a, b) => a.localeCompare(b))
+  : [];
 ---
 
 <BaseLayout title="相册" description="照片墙。">
   <h1 class="page-title">相册</h1>
   <p class="page-desc">
-    把照片放进 <code>src/assets/photos/</code>，重新构建后自动出现在这里，按文件名排序；构建时自动压缩并生成多尺寸。
+    两种放法：<code>src/assets/photos/</code>（构建时自动压缩成 WebP 多尺寸）；或在 <a href="/admin/">后台</a> 上传，文件进入
+    <code>public/images/</code> 并自动出现在这里。
   </p>
 
   <div class="photo-grid">
     {
-      photos.map((photo) => (
+      optimized.map((photo) => (
         <button type="button" class="photo-item" data-full={photo.src.src} aria-label={`查看大图：${photo.name}`}>
           <Image
             src={photo.src}
@@ -29,6 +41,13 @@ const photos = Object.entries(modules)
             format="webp"
             loading="lazy"
           />
+        </button>
+      ))
+    }
+    {
+      plain.map((name) => (
+        <button type="button" class="photo-item" data-full={`/images/${encodeURIComponent(name)}`} aria-label={`查看大图：${name}`}>
+          <img src={`/images/${encodeURIComponent(name)}`} alt={name} loading="lazy" />
         </button>
       ))
     }

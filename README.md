@@ -106,7 +106,7 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
    - Repository access：Only select repositories → `qwp-look/blog`
    - Permissions：**Contents → Read and write**（无需其他权限）
 2. 粘贴 Token 登录；Token 只存在浏览器 localStorage，可随时在 GitHub 撤销。
-3. 「文章 → New」写新文章（标题 / 摘要 / 日期 / 标签 / 草稿 / 正文），编辑器里可上传图片（存到 `src/assets/photos/`，会同时出现在相册页，正文中用 `../../assets/photos/文件名` 引用），点 **Publish** 即提交到 `main`。
+3. 「文章 → New」写新文章（标题 / 摘要 / 日期 / 标签 / 草稿 / 正文），编辑器里可上传图片（存入 `public/images/`，正文用 `/images/文件名` 引用，并自动出现在相册页；上传前建议把长边缩到 1600px 左右），点 **Publish** 即提交到 `main`。
 4. GitHub Actions（`.github/workflows/deploy-pages.yml`）随后自动构建并部署到 Cloudflare Pages，约 1–2 分钟生效；也可在仓库 Actions 页手动触发。
 
 > 自动部署依赖仓库 Secrets：`CLOUDFLARE_API_TOKEN`（带 Cloudflare Pages: Edit 权限的 API Token）与 `CLOUDFLARE_ACCOUNT_ID`。
