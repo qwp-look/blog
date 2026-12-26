@@ -8,7 +8,7 @@ import rehypeKatex from 'rehype-katex';
 
 // 部署后把 site 改成你的正式域名（影响 RSS、sitemap 和绝对链接）
 export default defineConfig({
-  site: 'https://example.com',
+  site: 'https://qwplook.pu.gy',
   integrations: [mdx(), sitemap()],
   markdown: {
     processor: unified({
