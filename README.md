@@ -98,6 +98,20 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
 
 沙箱里用 Caddy 或 `python3 -m http.server` 起静态服务，并在控制台 Network 里加端口或走 Tunnels 暴露；注意 4 GiB 跑构建偏紧，推荐本地构建、只上传 `dist/`。
 
+## 在线编辑（Sveltia CMS）
+
+后台在 `/admin/`，例如 `https://qwplook-blog.pages.dev/admin/`（正式域名生效后为 `https://qwplook.pu.gy/admin/`）。
+
+1. 点 **Sign In with Token**，按提示到 GitHub 生成 **Fine-grained personal access token**：
+   - Repository access：Only select repositories → `qwp-look/blog`
+   - Permissions：**Contents → Read and write**（无需其他权限）
+2. 粘贴 Token 登录；Token 只存在浏览器 localStorage，可随时在 GitHub 撤销。
+3. 「文章 → New」写新文章（标题 / 摘要 / 日期 / 标签 / 草稿 / 正文），编辑器里可上传图片（存到 `src/assets/photos/`，会同时出现在相册页，正文中用 `../../assets/photos/文件名` 引用），点 **Publish** 即提交到 `main`。
+4. GitHub Actions（`.github/workflows/deploy-pages.yml`）随后自动构建并部署到 Cloudflare Pages，约 1–2 分钟生效；也可在仓库 Actions 页手动触发。
+
+> 自动部署依赖仓库 Secrets：`CLOUDFLARE_API_TOKEN`（带 Cloudflare Pages: Edit 权限的 API Token）与 `CLOUDFLARE_ACCOUNT_ID`。
+> 配置文件在 `public/admin/config.yml`，CMS 脚本已本地化到 `public/admin/sveltia-cms.js`（不依赖外网 CDN）。
+
 ## 后端（可选：评论 + 统计）
 
 前端是纯静态站；评论与统计跑在 Altare 沙箱上，经 **Altare Tunnel**（`altr tunnel <端口>`）暴露成 `https://<随机名>.go.altare.global`，前端通过两个环境变量接入，不填则不显示评论、不加载统计脚本，正文不受后端影响。

@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
+# 后端：GitHub 仓库（一人编辑，使用 Access Token 登录即可，无需 OAuth 服务器）
+backend:
+  name: github
+  repo: qwp-look/blog
+  branch: main
+
+site_url: https://qwplook.pu.gy
+display_url: https://qwplook.pu.gy
+logo_url: https://qwplook.pu.gy/favicon.svg
+
+# 上传的图片统一进入相册目录：既会出现在 /photos/ 相册页，
+# 也能在文章里以 ../../assets/photos/文件名 引用并被 Astro 自动优化。
+media_folder: /src/assets/photos
+public_folder: ../../assets/photos
+
+collections:
+  - name: posts
+    label: 文章
+    label_singular: 文章
+    folder: /src/content/posts
+    create: true
+    extension: mdx
+    format: frontmatter
+    slug: '{{year}}-{{month}}-{{day}}-{{hour}}{{minute}}{{second}}'
+    identifier_field: title
+    sortable_fields: [pubDate, title]
+    fields:
+      - { name: title, label: 标题, widget: string }
+      - { name: description, label: 摘要, widget: text, required: false, hint: '显示在首页卡片和 RSS 里' }
+      - name: pubDate
+        label: 发布日期
+        widget: datetime
+        format: 'YYYY-MM-DD'
+        time_format: false
+        picker_utc: false
+      - { name: tags, label: 标签, widget: list, required: false, default: [] }
+      - { name: draft, label: 草稿（不发布）, widget: boolean, default: false }
+      - name: body
+        label: 正文
+        widget: markdown
+        hint: '支持 Markdown、$公式$ 与直接写 JSX/SVG 等 MDX 内容'

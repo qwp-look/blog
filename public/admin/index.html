@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>博客管理 · Sveltia CMS</title>
+    <style>
+      #cms-loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        color-scheme: light dark;
+        background: Canvas;
+        color: CanvasText;
+        font: 16px system-ui, sans-serif;
+      }
+      #cms-loading .slow {
+        visibility: hidden;
+        animation: show 0s 10s forwards;
+      }
+      @keyframes show {
+        to {
+          visibility: visible;
+        }
+      }
+      body:has(.app-shell) #cms-loading {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="cms-loading">
+      <p>正在加载编辑器…</p>
+      <p class="slow">加载时间有点长，请检查网络后刷新页面。</p>
+    </div>
+    <script src="./sveltia-cms.js"></script>
+  </body>
+</html>

@@ -35,6 +35,10 @@ import sunset from '../../assets/photos/demo-02.jpg';
 
 放在 `public/` 下的文件会原样复制，不做压缩，记得先自己压一下。
 
+**在线编辑器（Sveltia CMS）上传的图**——会存进 `src/assets/photos/`，插入正文时形如 `![描述](../../assets/photos/xxx.jpg)`，Astro 构建时会自动优化，同时这张图也会出现在相册页。示例：
+
+![相册示例图](../../assets/photos/demo-02.jpg)
+
 ## 几点建议
 
 | 事项 | 建议 |
