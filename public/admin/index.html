@@ -29,52 +29,54 @@
       body:has(.app-shell) #cms-loading {
         display: none;
       }
-      .halo-link {
+      .admin-fabs {
         position: fixed;
         right: 18px;
         bottom: 18px;
         z-index: 2147483000;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 10px 16px;
-        border-radius: 999px;
-        background: linear-gradient(135deg, #4f8cff, #8b5cf6);
-        color: #fff !important;
-        font: 600 14px/1 system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
-        text-decoration: none !important;
-        box-shadow: 0 8px 24px rgba(79, 140, 255, 0.38);
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
       }
-      .halo-link:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 12px 28px rgba(79, 140, 255, 0.5);
-      }
-      .sync-btn {
-        position: fixed;
-        right: 18px;
-        bottom: 70px;
-        z-index: 2147483000;
+      .admin-fabs a,
+      .admin-fabs button {
         display: inline-flex;
         align-items: center;
         gap: 6px;
         padding: 10px 16px;
         border: 0;
         border-radius: 999px;
-        background: linear-gradient(135deg, #10b981, #0ea5e9);
         color: #fff !important;
         font: 600 14px/1 system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        text-decoration: none !important;
         cursor: pointer;
-        box-shadow: 0 8px 24px rgba(16, 185, 129, 0.38);
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.2);
         transition: transform 0.15s ease, box-shadow 0.15s ease;
       }
-      .sync-btn:hover {
+      .admin-fabs a:hover,
+      .admin-fabs button:hover {
         transform: translateY(-2px);
-        box-shadow: 0 12px 28px rgba(16, 185, 129, 0.5);
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.28);
       }
-      .sync-btn:disabled {
+      .admin-fabs button:disabled {
         opacity: 0.75;
         cursor: wait;
+      }
+      .fab-front {
+        background: linear-gradient(135deg, #1f2937, #4b5563);
+      }
+      .fab-halo {
+        background: linear-gradient(135deg, #4f8cff, #8b5cf6);
+      }
+      .fab-artalk {
+        background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      }
+      .fab-gc {
+        background: linear-gradient(135deg, #f59e0b, #ef4444);
+      }
+      .fab-sync {
+        background: linear-gradient(135deg, #10b981, #0ea5e9);
       }
     </style>
   </head>
@@ -83,16 +85,27 @@
       <p>正在加载编辑器…</p>
       <p class="slow">加载时间有点长，请检查网络后刷新页面。</p>
     </div>
-    <a class="halo-link" href="https://t-cgzzm2e6.go.altare.global/console" target="_blank" rel="noopener">
-      Halo 后台 ↗
-    </a>
-    <button class="sync-btn" id="sync-btn" type="button" title="立即在 Halo 与 GitHub 之间双向同步文章">
-      ⟳ 立即同步
-    </button>
+
+    <div class="admin-fabs">
+      <a class="fab-front" href="https://qwplook-blog.pages.dev/" target="_blank" rel="noopener">博客前台 ↗</a>
+      <a class="fab-halo" href="https://t-cgzzm2e6.go.altare.global/console" target="_blank" rel="noopener">
+        Halo 后台 ↗
+      </a>
+      <a class="fab-artalk" href="https://t-cgzzm2e6.go.altare.global/artalk/" target="_blank" rel="noopener">
+        Artalk 评论 ↗
+      </a>
+      <a class="fab-gc" href="https://t-cgzzm2e6.go.altare.global/gc/" target="_blank" rel="noopener">
+        GoatCounter 统计 ↗
+      </a>
+      <button class="fab-sync" id="sync-btn" type="button" title="立即在 Halo 与 GitHub 之间双向同步文章">
+        ⟳ 立即同步
+      </button>
+    </div>
+
     <script>
       (() => {
         const btn = document.getElementById('sync-btn');
-        const original = btn.textContent;
+        const original = btn.textContent.trim();
         let timer = null;
         const show = (text) => {
           btn.textContent = text;
