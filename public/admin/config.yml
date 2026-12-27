@@ -28,7 +28,7 @@ collections:
     sortable_fields: [pubDate, title]
     fields:
       - { name: title, label: 标题, widget: string }
-      - { name: description, label: 摘要, widget: text, required: false, hint: '显示在首页卡片和 RSS 里' }
+      - { name: description, label: 摘要, widget: text, required: false, hint: '显示在首页卡片、搜索和 RSS 里' }
       - { name: cover, label: 封面图, widget: string, required: false, hint: '可留空（用默认封面）；也可填 /images/xxx.jpg' }
       - name: pubDate
         label: 发布日期
@@ -37,7 +37,7 @@ collections:
         time_format: false
         picker_utc: false
       - { name: tags, label: 标签, widget: list, required: false, default: [] }
-      - { name: draft, label: 草稿（不发布）, widget: boolean, default: false }
+      - { name: draft, label: 草稿（不发布）, widget: boolean, default: false, required: false }
       - name: body
         label: 正文
         widget: markdown
@@ -59,4 +59,18 @@ collections:
               - { name: post, label: '文章默认封面（文章里设置了「封面图」则优先用文章的）', widget: string, required: false }
               - { name: photos, label: 相册页顶部, widget: string, required: false }
               - { name: about, label: 关于页顶部, widget: string, required: false }
+              - { name: links, label: 友链页顶部, widget: string, required: false }
+              - { name: guestbook, label: 留言板顶部, widget: string, required: false }
               - { name: site, label: '整站固定底图（留空关闭）', widget: string, required: false, hint: '淡色铺在整个页面后面，建议用低对比度的大图' }
+      - name: friends
+        label: 友情链接
+        file: /src/data/friends.json
+        fields:
+          - name: friends
+            label: 友链列表
+            widget: list
+            fields:
+              - { name: name, label: 站点名称, widget: string }
+              - { name: url, label: 链接, widget: string }
+              - { name: desc, label: 一句话介绍, widget: string, required: false }
+              - { name: avatar, label: 头像图片地址, widget: string, required: false, hint: '可留空；可填 /images/xxx.jpg 或外部 URL' }

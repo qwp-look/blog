@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBanner from '../components/PageBanner.astro';
+import Comments from '../components/Comments.astro';
+import { BACKGROUNDS, SITE_TITLE } from '../consts';
+
+const artalkServer = import.meta.env.PUBLIC_ARTALK_SERVER as string | undefined;
+---
+
+<BaseLayout title="留言板" description="给我留言。">
+  <PageBanner title="留言板" subtitle="说点什么吧，路过留个脚印" image={BACKGROUNDS.guestbook} />
+
+  <div class="prose">
+    <p>欢迎在这里留言、提建议、交换友链，或者只是打个招呼。评论由 Artalk 提供，会定期备份到 GitHub 仓库。</p>
+  </div>
+
+  <Comments server={artalkServer} site={SITE_TITLE} />
+</BaseLayout>

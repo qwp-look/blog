@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageBanner from '../components/PageBanner.astro';
+import PostCard from '../components/PostCard.astro';
 import { getAllPosts } from '../lib/posts';
 import { BACKGROUNDS, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const posts = await getAllPosts();
 const recent = posts.slice(0, 5);
-const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
@@ -26,17 +26,16 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
       {
         recent.map((post) => (
           <li>
-            <a class="post-card" href={`/posts/${post.slug}/`}>
-              <div class="post-card-title">{post.title}</div>
-              <div class="post-card-meta">
-                {fmt(post.pubDate)}
-                {post.tags.length > 0 && ` · ${post.tags.join(' / ')}`}
-              </div>
-              {post.description && <p>{post.description}</p>}
-            </a>
+            <PostCard post={post} />
           </li>
         ))
       }
     </ul>
   </section>
+
+  <nav class="pagination" aria-label="更多">
+    <a href="/tags/">按标签浏览</a>
+    <a href="/photos/">看看相册</a>
+    <a href="/guestbook/">去留言板</a>
+  </nav>
 </BaseLayout>

@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBanner from '../components/PageBanner.astro';
+import { BACKGROUNDS } from '../consts';
+---
+
+<BaseLayout title="搜索" description="站内搜索。">
+  <PageBanner title="搜索" subtitle="输入关键词，搜索全站文章" image={BACKGROUNDS.articles} />
+
+  <div id="search" class="search-box"></div>
+  <noscript><p class="page-desc">搜索需要启用 JavaScript。</p></noscript>
+
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (window.PagefindUI) {
+        new window.PagefindUI({
+          element: '#search',
+          showImages: false,
+          showSubResults: true,
+          resetStyles: false,
+        });
+      }
+    });
+  </script>
+</BaseLayout>

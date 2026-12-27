@@ -118,7 +118,7 @@ def halo_md_to_git(md_text):
     """Halo Markdown → (git 正文, 扩展名)。含 [[embed:x]] 时生成 .mdx 并补 import。"""
     embeds = sorted(set(re.findall(r'\[\[embed:([a-z0-9-]+)\]\]', md_text)))
     if not embeds:
-        return norm_md(md_text), '.md'
+        return norm_md(md_text), '.mdx'
     imports = []
     body = md_text
     for name in embeds:

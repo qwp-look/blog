@@ -1,0 +1,28 @@
+{
+  "friends": [
+    {
+      "name": "Astro",
+      "url": "https://astro.build",
+      "desc": "本站使用的静态站点框架",
+      "avatar": ""
+    },
+    {
+      "name": "Halo",
+      "url": "https://www.halo.run",
+      "desc": "沙盒上的写作后台",
+      "avatar": ""
+    },
+    {
+      "name": "cubk 的博客",
+      "url": "https://cubk.cn",
+      "desc": "个人网站 / 编程 / 逆向",
+      "avatar": "https://cubk.cn/icon.png"
+    },
+    {
+      "name": "AkiChan",
+      "url": "https://akich.io",
+      "desc": "依旧是神秘博客",
+      "avatar": "https://akich.io/img/avatar.webp"
+    }
+  ]
+}

@@ -5,6 +5,8 @@
     "articles": "/images/bg/articles.jpg",
     "post": "/images/bg/post.jpg",
     "photos": "/images/bg/photos.jpg",
-    "about": "/images/bg/about.jpg"
+    "about": "/images/bg/about.jpg",
+    "links": "/images/bg/about.jpg",
+    "guestbook": "/images/bg/photos.jpg"
   }
 }

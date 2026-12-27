@@ -1,0 +1,27 @@
+---
+import type { PostSummary } from '../lib/posts';
+
+interface Props {
+  post: PostSummary;
+}
+
+const { post } = Astro.props;
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<article class="post-card">
+  <a class="post-card-title" href={`/posts/${post.slug}/`}>{post.title}</a>
+  <div class="post-card-meta">{fmt(post.pubDate)}</div>
+  {post.description && <p>{post.description}</p>}
+  {
+    post.tags.length > 0 && (
+      <div class="tag-row">
+        {post.tags.map((t) => (
+          <a class="tag-chip" href={`/tags/${encodeURIComponent(t)}/`}>
+            {t}
+          </a>
+        ))}
+      </div>
+    )
+  }
+</article>

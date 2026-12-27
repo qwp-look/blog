@@ -39,7 +39,7 @@ const cover = post.cover?.trim() || BACKGROUNDS.post?.trim() || '';
         </header>
       )
     }
-    <div class="prose" data-source={post.source}>
+    <div class="prose" data-source={post.source} data-pagefind-body>
       {post.source === 'git' ? PostContent && <PostContent /> : <Fragment set:html={post.html} />}
     </div>
     <Comments server={artalkServer} site={SITE_TITLE} />

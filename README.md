@@ -128,6 +128,21 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
 - **Halo 文章里嵌交互组件**：单独一行写 `[[embed:parabola]]`，构建时会替换成指向 `/embed/parabola/` 的自适应 iframe（抛物线演示）；以后新增组件只需在 `src/pages/embed/` 加页面即可复用同一语法
 - git 的 MDX 文章继续支持 `<ParabolaPlayground />` 导入式嵌入与构建期 KaTeX；Halo 里是渲染后的 HTML，不执行 MDX
 
+## 评论（Artalk）与备份
+
+- 前台文章评论与留言板（`/guestbook/`）都走沙盒上的 **Artalk**（SQLite），由 Artalk 后台 `/artalk/` 管理/审核（Halo 自带评论未启用）
+- 沙盒常驻 `artalk-backup`（`scripts/artalk-backup.py`，supervisord 管理）：默认每 6 小时把评论导出为 `data/comments/artalk.json` 提交到 GitHub（内容不变则不提交）；导出剔除 IP、邮箱、guest token 等敏感字段
+- 手动备份：`python3 /opt/blog-scripts/artalk-backup.py --once`（沙盒上执行）；日志 `/var/log/blog/artalk-backup.out.log`
+
+## 站点功能（搜索 / 标签 / 分页 / 友链 / 留言板）
+
+- **搜索**：`/search/` 基于 **Pagefind**，构建时自动索引所有文章正文（`npm run build` = `astro build && pagefind --site dist`）；`/admin`、`/embed` 通过 `data-pagefind-ignore` 排除，只有带 `data-pagefind-body` 的文章正文入索引
+- **标签**：`/tags/` 标签云 + `/tags/<标签>/` 列表；文章卡片上的标签可点击
+- **分页**：`/posts/` 每页 8 篇（第 2 页起为 `/posts/2/`…），由 `posts/[...page].astro` 实现
+- **友链**：`/links/`，数据在 `src/data/friends.json`，可在后台「站点设置 → 友情链接」编辑
+- **留言板**：`/guestbook/`，复用 Artalk 评论区（pageKey 即 `/guestbook/`）
+- **文章统一使用 `.mdx` 扩展名**：Sveltia CMS 的集合配置 `extension: mdx` 只会列出 `.mdx` 文件；`halo-sync` 导出也固定写 `.mdx`（以前 `.md` 的文章在 Sveltia 列表里看不到）
+
 ## 双向同步（Halo ⇄ GitHub）
 
 沙盒上常驻 `halo-sync` 服务（`scripts/halo-sync.py`，supervisord 管理，每 3 分钟自动轮询一次；`/admin/` 右下角有「⟳ 立即同步」按钮）：
