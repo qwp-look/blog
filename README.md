@@ -1,23 +1,25 @@
 # qwplook 的博客 —— 架构与运维总览（交接 README）
 
-> 更新于 2026-12-27。**新会话先读这一份**，再配合工作区日志 `.workbuddy/memory/2026-12-26.md` 看细节。
+> 更新于 2026-12-27。**新会话先读这一份**，再配合工作区日志 `.workbuddy/memory/2026-12-26.md` 看细节。  
 > 一句话：**Cloudflare Pages 上的静态 Astro 前台（唯一线上入口）+ GitHub 仓库（内容源）+ Altare 沙盒上的多后台（Halo 写作、Artalk 评论、GoatCounter 统计、双向同步、评论备份）**，全部通过一条 Altare 隧道域名串联。
+
+
 
 ---
 
 ## 0. 线上入口速查
 
-| 用途 | 地址 | 备注 |
-|---|---|---|
-| 博客前台 | https://qwplook-blog.pages.dev | Cloudflare Pages 项目 `qwplook-blog` |
-| Sveltia 后台（Git 型 CMS） | https://qwplook-blog.pages.dev/admin/ | 右下角悬浮按钮：前台 / Halo / Artalk / 统计 / ⟳ 立即同步 |
-| Halo 写作后台 | https://t-w7ckt2eu.go.altare.global/console | 账号 `admin`，密码见沙盒 `/root/blog-credentials.txt` |
-| Artalk 评论后台 | https://t-w7ckt2eu.go.altare.global/artalk/ | 同上凭据文件 |
-| GoatCounter 统计后台 | https://t-w7ckt2eu.go.altare.global/gc/ | 同上凭据文件 |
-| 同步状态 / 手动同步 | `https://t-w7ckt2eu.go.altare.global/sync/status`、`POST …/sync/run` | halo-sync 的 HTTP 接口 |
-| GitHub 仓库 | https://github.com/qwp-look/blog | 公开；Actions 页可看部署记录 |
-| 沙盒 SSH | `ssh -p 29406 root@us-dal03.altare.global` | Altare Sandbox（4 GiB / 1.25 核 / 15 GiB） |
-| 计划中的正式域名 | https://qwplook.pu.gy | **还没生效**，见"已知问题" |
+| 用途                    | 地址                                                                  | 备注                                            |
+| --------------------- | ------------------------------------------------------------------- | --------------------------------------------- |
+| 博客前台                  | <https://qwplook-blog.pages.dev>                                    | Cloudflare Pages 项目 `qwplook-blog`            |
+| Sveltia 后台（Git 型 CMS） | <https://qwplook-blog.pages.dev/admin/>                             | 右下角悬浮按钮：前台 / Halo / Artalk / 统计 / ⟳ 立即同步      |
+| Halo 写作后台             | <https://t-w7ckt2eu.go.altare.global/console>                       | 账号 `admin`，密码见沙盒 `/root/blog-credentials.txt` |
+| Artalk 评论后台           | <https://t-w7ckt2eu.go.altare.global/artalk/>                       | 同上凭据文件                                        |
+| GoatCounter 统计后台      | <https://t-w7ckt2eu.go.altare.global/gc/>                           | 同上凭据文件                                        |
+| 同步状态 / 手动同步           | `https://t-w7ckt2eu.go.altare.global/sync/status`、`POST …/sync/run` | halo-sync 的 HTTP 接口                           |
+| GitHub 仓库             | <https://github.com/qwp-look/blog>                                  | 公开；Actions 页可看部署记录                            |
+| 沙盒 SSH                | `ssh -p 29406 root@us-dal03.altare.global`                          | Altare Sandbox（4 GiB / 1.25 核 / 15 GiB）       |
+| 计划中的正式域名              | <https://qwplook.pu.gy>                                             | **还没生效**，见"已知问题"                              |
 
 > ⚠️ **隧道地址不固定**：现在能用的后端前缀是 `https://t-w7ckt2eu.go.altare.global`（旧地址 `t-cgzzm2e6` 已离线）。如果隧道重启后地址变了，按 [§8 隧道换地址清单](#8-隧道地址变更处理清单重要) 改 4 处并推送。
 
@@ -176,7 +178,7 @@ import ParabolaPlayground from '../../components/ParabolaPlayground.astro';
 
 ### 4.3 新增交互组件（`/embed/<name>/`）
 
-在 `src/pages/embed/` 建页面（参考 `parabola.astro`，`<body data-pagefind-ignore>` + postMessage 上报高度），
+在 `src/pages/embed/` 建页面（参考 `parabola.astro`，`<body data-pagefind-ignore>` + postMessage 上报高度），  
 然后在 `scripts/halo-sync.py` 的 `KNOWN_EMBEDS` 注册映射（token → 组件名 + import 语句），Halo 正文即可用 `[[embed:<name>]]`。
 
 ---
@@ -190,6 +192,7 @@ import ParabolaPlayground from '../../components/ParabolaPlayground.astro';
 ---
 
 ## 6. 同步与备份（沙盒常驻服务）
+
 
 ### 6.1 `halo-sync`（双向同步）
 
@@ -220,27 +223,27 @@ import ParabolaPlayground from '../../components/ParabolaPlayground.astro';
 
 ### 7.2 端口与路由
 
-| 组件 | 监听 | 版本/文件 |
-|---|---|---|
-| nginx | 127.0.0.1:8088 | `/etc/nginx/conf.d/blog.conf`（备份 `/opt/blog-scripts/nginx-blog.conf.bak`） |
-| Halo | 127.0.0.1:8091 | v2.28.1，`/opt/halo/halo.jar`，数据 `/opt/halo/work`（H2），JVM `-Xms256m -Xmx1g`，external-url=隧道根 |
-| Artalk | 127.0.0.1:23366 | v2.11.0，`/opt/artalk/artalk`，配置 `/opt/artalk/artalk.yml`，DB `/var/lib/artalk/artalk.db` |
-| GoatCounter | 127.0.0.1:8090 | v2.7.0，`/opt/goatcounter/goatcounter`，`-base-path /gc`，DB `/var/lib/goatcounter/db.sqlite3`，站点 vhost=`t-w7ckt2eu.go.altare.global` |
-| halo-sync | 127.0.0.1:8092 | `/opt/blog-scripts/halo-sync.py` |
-| Altare 隧道 | 出站 | `altr tunnel 8088 -q`（`/usr/local/bin/altr`，登录会话 90 天；`altr whoami` 可查） |
+| 组件          | 监听              | 版本/文件                                                                                                                              |
+| ----------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| nginx       | 127.0.0.1:8088  | `/etc/nginx/conf.d/blog.conf`（备份 `/opt/blog-scripts/nginx-blog.conf.bak`）                                                          |
+| Halo        | 127.0.0.1:8091  | v2.28.1，`/opt/halo/halo.jar`，数据 `/opt/halo/work`（H2），JVM `-Xms256m -Xmx1g`，external-url=隧道根                                        |
+| Artalk      | 127.0.0.1:23366 | v2.11.0，`/opt/artalk/artalk`，配置 `/opt/artalk/artalk.yml`，DB `/var/lib/artalk/artalk.db`                                            |
+| GoatCounter | 127.0.0.1:8090  | v2.7.0，`/opt/goatcounter/goatcounter`，`-base-path /gc`，DB `/var/lib/goatcounter/db.sqlite3`，站点 vhost=`t-w7ckt2eu.go.altare.global` |
+| halo-sync   | 127.0.0.1:8092  | `/opt/blog-scripts/halo-sync.py`                                                                                                   |
+| Altare 隧道   | 出站              | `altr tunnel 8088 -q`（`/usr/local/bin/altr`，登录会话 90 天；`altr whoami` 可查）                                                            |
 
 nginx 路由（`/etc/nginx/conf.d/blog.conf`）：`/sync/`→8092（strip）；`/gc/`→8090（不 strip，GoatCounter 自己带 base-path）；`/artalk/`→23366（strip）；`/`→8091（Halo）。三个后台 location 都设了 `proxy_set_header Accept-Encoding ""` + `sub_filter '</body>' '<悬浮链接 HTML></body>'`。
 
 ### 7.3 凭据与密钥（沙盒）
 
-| 路径 | 内容 |
-|---|---|
-| `/root/blog-credentials.txt` | Artalk / GoatCounter / Halo 三组管理员凭据（`admin` + 随机密码） |
-| `/etc/blog/github.env` | `GH_TOKEN=…`（来自你本机 `gh auth token` 的 OAuth 令牌，repo 权限；用于 halo-sync / artalk-backup 写 GitHub 与 repository_dispatch） |
-| `/etc/blog/goatcounter.env` | GoatCounter 的初始密码 |
-| `/opt/halo/work/` | Halo 全部数据（H2 库、快照、附件）；重要变更前建议控制台拍快照或备份此目录 |
+| 路径                           | 内容                                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `/root/blog-credentials.txt` | Artalk / GoatCounter / Halo 三组管理员凭据（`admin` + 随机密码）                                                                |
+| `/etc/blog/github.env`       | `GH_TOKEN=…`（来自你本机 `gh auth token` 的 OAuth 令牌，repo 权限；用于 halo-sync / artalk-backup 写 GitHub 与 repository_dispatch） |
+| `/etc/blog/goatcounter.env`  | GoatCounter 的初始密码                                                                                                  |
+| `/opt/halo/work/`            | Halo 全部数据（H2 库、快照、附件）；重要变更前建议控制台拍快照或备份此目录                                                                          |
 
-本机工作区 `secrets/`：`cf_token.txt`（Cloudflare 临时 API Token）、`gh_token.txt`、`github.env`、`pugy_account.txt` / `pugy_cookies.txt`（PU Names）。**不要提交、不要外传**。
+本机工作区 `secrets/`：`cf_token.txt`（Cloudflare API Token `qwplook-blog-pages-deploy`，仅 `Cloudflare Pages: Edit`、仅本账户，2027-12-27 到期）、`gh_token.txt`、`github.env`、`pugy_account.txt` / `pugy_cookies.txt`（PU Names）。**不要提交、不要外传**。
 
 ### 7.4 宝塔式"常用命令"
 
@@ -267,14 +270,14 @@ python3 /opt/blog-scripts/artalk-backup.py --once   # 立刻备份评论
 
 **Altare 免费档只有"快速隧道"**（`altr tunnel <端口>`），重启隧道进程**可能分配新的随机子域名**（2026-12-27 已发生过一次：`t-cgzzm2e6` → `t-w7ckt2eu`，旧地址离线），且 30 天无人访问会被移除。发现隧道地址变了（`altr tunnel ls` 看 online 的那个），按下面 4 处全部替换 `t-xxxx` 并推送：
 
-1. **前端环境变量** `blog/.env.production`（和本地 `.env`）：
+1. **前端环境变量** `blog/.env.production`（和本地 `.env`）：  
    `PUBLIC_ARTALK_SERVER=https://<新>.go.altare.global/artalk`、`PUBLIC_GOATCOUNTER_URL=https://<新>.go.altare.global/gc`、`HALO_API=https://<新>.go.altare.global`
 2. **Sveltia 后台** `blog/public/admin/index.html`：Halo/Artalk/GoatCounter 三个链接 + 「立即同步」`fetch` 的 `/sync/run` 地址
 3. **沙盒 supervisor** `/etc/supervisor/conf.d/blog.conf` 里 `halo-sync` 的 `HALO_API=…`（并 `reread/update`、重启 halo-sync）；顺手改 `blog/scripts/halo-sync.py`、`blog/README.md` 里的旧地址与 `blog/.env`
-4. **GoatCounter 站点 vhost**：
+4. **GoatCounter 站点 vhost**：  
    `sqlite3 /var/lib/goatcounter/db.sqlite3 "UPDATE sites SET cname='<新>.go.altare.global', link_domain='' WHERE site_id=1;"` 然后 `supervisorctl … restart goatcounter`
 
-然后 `git commit && push`（触发 Actions 重建前端）。nginx 里注入的悬浮链接用的是相对路径（`/console`、`/artalk/`、`/gc/`），无需改动。
+然后 `git commit && push`（触发 Actions 重建前端）。nginx 里注入的悬浮链接用的是相对路径（`/console`、`/artalk/`、`/gc/`），无需改动。  
 Artalk 的 `trusted_domains` 列的是**前端来源**（pages.dev / pu.gy / localhost），与隧道地址无关。
 
 > 若想彻底稳定地址：Altare Plus 有「命名隧道 + 自定义域名」能力；或迁移到别的反代/隧道方案。
@@ -285,7 +288,7 @@ Artalk 的 `trusted_domains` 列的是**前端来源**（pages.dev / pu.gy / loc
 
 - 工作流 `.github/workflows/deploy-pages.yml`，触发：`push main`、`repository_dispatch[halo-updated]`、`schedule: cron '*/30 * * * *'`（兜底）、`workflow_dispatch`。
 - 步骤：`actions/checkout@v4` → `setup-node@v4 (node 22, cache npm)` → `npm ci` → `npm run build`（env `STRICT_HALO=1`）→ `cloudflare/wrangler-action@v3` 执行 `pages deploy dist --project-name=qwplook-blog --branch=main`。
-- 仓库 Secrets：`CLOUDFLARE_API_TOKEN`（当前是**临时 Token，2027-01-03 过期**，到时要换长期的 Pages:Edit Token）、`CLOUDFLARE_ACCOUNT_ID=1825d7e2014dd54bdb16d6f19bcf9a33`。
+- 仓库 Secrets：`CLOUDFLARE_API_TOKEN`（对应 Cloudflare 令牌 `qwplook-blog-pages-deploy`：仅 `Cloudflare Pages: Edit`、账号范围仅本账户、2027-12-27 到期；旧的 7 天临时令牌 `qwplook-blog-deploy` 已删除）、`CLOUDFLARE_ACCOUNT_ID=1825d7e2014dd54bdb16d6f19bcf9a33`。
 - CF Pages 项目 `qwplook-blog`：通过 API 创建（Direct Upload，非 Git 集成）；自定义域 `qwplook.pu.gy` 已添加但 `pending`；`*.pages.dev` 是当前线上地址。
 - **重复的 Worker**：`qwplook-blog` Worker（`qwplook-blog.twtqwptwt.workers.dev`，早先在 CF 界面误建、也随 push 自动部署）仍在，与 Pages 内容相同；不影响使用，可择机删除。`wrangler.jsonc` 是给它的遗留配置。
 - `STRICT_HALO=1`：Halo/隧道不可达时 Actions 构建失败（线上保留上次成功部署）。**改完 nginx 或隧道有小概率抖动**，若 Actions 报 `拉取 Halo 文章失败：文章列表 HTTP 5xx`，等隧道恢复后在 Actions 页 Re-run / `gh workflow run deploy-pages.yml` 即可。
@@ -295,7 +298,7 @@ Artalk 的 `trusted_domains` 列的是**前端来源**（pages.dev / pu.gy / loc
 ## 10. 已知问题 / 待办清单
 
 1. **`qwplook.pu.gy` 未生效**：PU Names 账号 `qwplook`（无邮箱；凭据在 `secrets/pugy_account.txt`）已领 `qwplook.pu.gy`（有效期至 2027-12-26）；已建 CNAME `@ → qwplook-blog.pages.dev` 并把域名模式设为 `proxy`（upstream `qwplook-blog.pages.dev`），但 pu.gy 后台一直没下发（`provider_record_id` 为 null，访问仍是 PU.GY 停靠页）。只能等/找 pu.gy 站长；临时可用 302 跳转模式或换域名。
-2. **CF Token 临时**（2027-01-03 到期）：到期前创建长期 `Cloudflare Pages: Edit` Token 并替换 GitHub Secrets 与本机 `secrets/cf_token.txt`。
+2. **CF Token 到期提醒（2027-12-27）**：已换成长期令牌 `qwplook-blog-pages-deploy`（`Cloudflare Pages: Edit`，仅限本账户；旧的 2027-01-03 临时令牌已删除）。到期前在 Cloudflare 控制台 → API 令牌 → Roll 或新建同权限令牌，替换 GitHub Secrets 与本机 `secrets/cf_token.txt`。
 3. **沙盒上的 GitHub 令牌**来自本机 `gh auth token`：若本机 `gh auth logout`/重新登录导致令牌失效，需重新生成并更新 `/etc/blog/github.env`，重启 halo-sync、artalk-backup。
 4. **隧道地址可能变**：见 §8。
 5. **Halo 管理员密码**改后要同步更新沙盒 `/root/blog-credentials.txt`（halo-sync 靠它登录）。
@@ -309,7 +312,7 @@ Artalk 的 `trusted_domains` 列的是**前端来源**（pages.dev / pu.gy / loc
 
 ## 11. 新会话快速上手提示（可以直接贴给 AI）
 
-> 这是我的博客项目（工作区 `C:\Users\wtg\WorkBuddy\2026-12-26-21-19-46`，代码在 `blog/`）。请先读 `blog/README.md`（架构与运维总览）和 `.workbuddy/memory/2026-12-26.md`（详细日志），再动手。关键信息：前台在 Cloudflare Pages `qwplook-blog.pages.dev`；内容源是 GitHub `qwp-look/blog`（`src/content/posts/*.mdx`）；沙盒 SSH `root@us-dal03.altare.global -p 29406`，隧道域名 `https://t-w7ckt2eu.go.altare.global`（Halo `/console`、Artalk `/artalk/`、GoatCounter `/gc/`、同步 `/sync/`）；沙盒无 systemd，服务由 supervisord 管理；凭据在沙盒 `/root/blog-credentials.txt` 与 `/etc/blog/github.env`，本机 `secrets/` 有 CF 临时 Token 等。
+> 这是我的博客项目（工作区 `C:\Users\wtg\WorkBuddy\2026-12-26-21-19-46`，代码在 `blog/`）。请先读 `blog/README.md`（架构与运维总览）和 `.workbuddy/memory/2026-12-26.md`（详细日志），再动手。关键信息：前台在 Cloudflare Pages `qwplook-blog.pages.dev`；内容源是 GitHub `qwp-look/blog`（`src/content/posts/*.mdx`）；沙盒 SSH `root@us-dal03.altare.global -p 29406`，隧道域名 `https://t-w7ckt2eu.go.altare.global`（Halo `/console`、Artalk `/artalk/`、GoatCounter `/gc/`、同步 `/sync/`）；沙盒无 systemd，服务由 supervisord 管理；凭据在沙盒 `/root/blog-credentials.txt` 与 `/etc/blog/github.env`，本机 `secrets/` 有 CF Token（`qwplook-blog-pages-deploy`，Pages:Edit，2027-12-27 到期）等。
 
 常用核验：
 
