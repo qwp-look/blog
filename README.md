@@ -121,7 +121,7 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
 - 文章有两个来源，构建时自动合并、按发布日期倒序：
   - `src/content/posts/` 下的 MDX/Markdown（支持 KaTeX 公式、`<ParabolaPlayground />` 等交互组件）
   - 沙盒上 Halo 2 后台里 **已发布且公开** 的文章（`HALO_API` 指向 `https://t-cgzzm2e6.go.altare.global`，即 `src/lib/posts.ts` 拉取 `api.content.halo.run` 的公开 API）
-- Halo 后台：`https://t-cgzzm2e6.go.altare.global/console`；发布后由 GitHub Actions 的 10 分钟定时构建同步上线（也可手动触发）
+- Halo 后台：`https://t-cgzzm2e6.go.altare.global/console`；发布后由沙盒 `halo-sync` 即时触发 GitHub Actions 重建（同时每 3 分钟轮询 + Actions 每 30 分钟兜底 cron；也可在 `/admin/` 点「⟳ 立即同步」或手动 Run workflow）
 - 线上构建设置 `STRICT_HALO=1`：Halo 拉不到时构建失败、保留上一次成功部署，不会静默丢文章；本地 `npm run build` 拉不到则只构建 git 文章
 - Halo 输出是渲染后的 HTML，会去掉内联 `<style>/<script>` 并把 `/upload/...` 补成 Halo 的绝对地址
 - **Halo 文章里写公式**：直接写 `$...$`、`$$...$$`、`\(...\)`、`\[...\]`，页面加载后用 KaTeX auto-render 渲染（`$` 两侧建议留空格，避免与普通文字里的美元符号冲突；代码块内不渲染）
