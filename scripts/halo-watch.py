@@ -4,7 +4,7 @@
 环境变量（也可写在 /etc/blog/github.env，每行 KEY=VALUE）：
   GH_TOKEN   GitHub 令牌（需要 repo 权限发起 repository_dispatch）
   GH_REPO    仓库，默认 qwp-look/blog
-  HALO_API   Halo 地址，默认 https://t-cgzzm2e6.go.altare.global
+  HALO_API   Halo 地址，默认 https://t-w7ckt2eu.go.altare.global
   INTERVAL   轮询间隔秒，默认 20
   COOLDOWN   两次触发的最小间隔秒，默认 90
 """
@@ -33,7 +33,7 @@ def load_env_file(path):
 
 load_env_file(ENV_FILE)
 
-HALO = os.environ.get('HALO_API', 'https://t-cgzzm2e6.go.altare.global').rstrip('/')
+HALO = os.environ.get('HALO_API', 'https://t-w7ckt2eu.go.altare.global').rstrip('/')
 GH_REPO = os.environ.get('GH_REPO', 'qwp-look/blog')
 GH_TOKEN = os.environ.get('GH_TOKEN', '')
 INTERVAL = int(os.environ.get('INTERVAL', '20'))

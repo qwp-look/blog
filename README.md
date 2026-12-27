@@ -120,8 +120,8 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
 
 - 文章有两个来源，构建时自动合并、按发布日期倒序：
   - `src/content/posts/` 下的 MDX/Markdown（支持 KaTeX 公式、`<ParabolaPlayground />` 等交互组件）
-  - 沙盒上 Halo 2 后台里 **已发布且公开** 的文章（`HALO_API` 指向 `https://t-cgzzm2e6.go.altare.global`，即 `src/lib/posts.ts` 拉取 `api.content.halo.run` 的公开 API）
-- Halo 后台：`https://t-cgzzm2e6.go.altare.global/console`；发布后由沙盒 `halo-sync` 即时触发 GitHub Actions 重建（同时每 3 分钟轮询 + Actions 每 30 分钟兜底 cron；也可在 `/admin/` 点「⟳ 立即同步」或手动 Run workflow）
+  - 沙盒上 Halo 2 后台里 **已发布且公开** 的文章（`HALO_API` 指向 `https://t-w7ckt2eu.go.altare.global`，即 `src/lib/posts.ts` 拉取 `api.content.halo.run` 的公开 API）
+- Halo 后台：`https://t-w7ckt2eu.go.altare.global/console`；发布后由沙盒 `halo-sync` 即时触发 GitHub Actions 重建（同时每 3 分钟轮询 + Actions 每 30 分钟兜底 cron；也可在 `/admin/` 点「⟳ 立即同步」或手动 Run workflow）
 - 线上构建设置 `STRICT_HALO=1`：Halo 拉不到时构建失败、保留上一次成功部署，不会静默丢文章；本地 `npm run build` 拉不到则只构建 git 文章
 - Halo 输出是渲染后的 HTML，会去掉内联 `<style>/<script>` 并把 `/upload/...` 补成 Halo 的绝对地址
 - **Halo 文章里写公式**：直接写 `$...$`、`$$...$$`、`\(...\)`、`\[...\]`，页面加载后用 KaTeX auto-render 渲染（`$` 两侧建议留空格，避免与普通文字里的美元符号冲突；代码块内不渲染）
@@ -152,7 +152,7 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
 - **变更判定**：两侧上次同步时的内容哈希记在沙盒 `/var/lib/blog/sync-state.json`；只有一侧变化就同步到另一侧；两侧同时变化（或首次相遇且不同）时以 Halo 为准并标注冲突
 - **前台去重**：构建时如果某个 Halo 文章的 slug 已有对应的 git 文件，跳过 Halo 副本，只渲染 git 版本（交互组件、公式走 git 渲染路径）
 - **删除不自动同步**：任一侧删除只会记录提示，避免误删
-- 手动触发：`curl -X POST https://t-cgzzm2e6.go.altare.global/sync/run`；状态：`GET .../sync/status`；服务日志 `/var/log/blog/halo-sync.out.log`
+- 手动触发：`curl -X POST https://t-w7ckt2eu.go.altare.global/sync/run`；状态：`GET .../sync/status`；服务日志 `/var/log/blog/halo-sync.out.log`
 - 凭据：GitHub token 在沙盒 `/etc/blog/github.env`；Halo 用管理员账号密码自动登录
 
 ## 在线编辑（Sveltia CMS）

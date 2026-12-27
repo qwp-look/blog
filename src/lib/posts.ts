@@ -20,7 +20,7 @@ export interface HaloPost extends PostSummary {
   html: string;
 }
 
-const HALO_API = String(import.meta.env.HALO_API ?? 'https://t-cgzzm2e6.go.altare.global').replace(/\/$/, '');
+const HALO_API = String(import.meta.env.HALO_API ?? 'https://t-w7ckt2eu.go.altare.global').replace(/\/$/, '');
 const STRICT = import.meta.env.STRICT_HALO === '1' || import.meta.env.STRICT_HALO === 'true';
 
 function stripTags(html: string): string {

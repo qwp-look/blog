@@ -88,13 +88,13 @@
 
     <div class="admin-fabs">
       <a class="fab-front" href="https://qwplook-blog.pages.dev/" target="_blank" rel="noopener">博客前台 ↗</a>
-      <a class="fab-halo" href="https://t-cgzzm2e6.go.altare.global/console" target="_blank" rel="noopener">
+      <a class="fab-halo" href="https://t-w7ckt2eu.go.altare.global/console" target="_blank" rel="noopener">
         Halo 后台 ↗
       </a>
-      <a class="fab-artalk" href="https://t-cgzzm2e6.go.altare.global/artalk/" target="_blank" rel="noopener">
+      <a class="fab-artalk" href="https://t-w7ckt2eu.go.altare.global/artalk/" target="_blank" rel="noopener">
         Artalk 评论 ↗
       </a>
-      <a class="fab-gc" href="https://t-cgzzm2e6.go.altare.global/gc/" target="_blank" rel="noopener">
+      <a class="fab-gc" href="https://t-w7ckt2eu.go.altare.global/gc/" target="_blank" rel="noopener">
         GoatCounter 统计 ↗
       </a>
       <button class="fab-sync" id="sync-btn" type="button" title="立即在 Halo 与 GitHub 之间双向同步文章">
@@ -116,7 +116,7 @@
           btn.disabled = true;
           btn.textContent = '同步中…';
           try {
-            const res = await fetch('https://t-cgzzm2e6.go.altare.global/sync/run', { method: 'POST' });
+            const res = await fetch('https://t-w7ckt2eu.go.altare.global/sync/run', { method: 'POST' });
             const data = await res.json();
             if (data.busy) {
               show('正在同步，请稍候…');
