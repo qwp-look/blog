@@ -1,16 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageBanner from '../../components/PageBanner.astro';
+import { getAllPosts } from '../../lib/posts';
 import { BACKGROUNDS } from '../../consts';
-import { getCollection } from 'astro:content';
 
-const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = await getAllPosts();
 
 const byYear = new Map<string, typeof posts>();
 for (const post of posts) {
-  const year = String(post.data.pubDate.getFullYear());
+  const year = String(post.pubDate.getFullYear());
   const list = byYear.get(year) ?? [];
   list.push(post);
   byYear.set(year, list);
@@ -29,8 +27,8 @@ const mmdd = (d: Date) => d.toISOString().slice(5, 10);
         <ul>
           {byYear.get(year)?.map((post) => (
             <li>
-              <time datetime={post.data.pubDate.toISOString()}>{mmdd(post.data.pubDate)}</time>
-              <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+              <time datetime={post.pubDate.toISOString()}>{mmdd(post.pubDate)}</time>
+              <a href={`/posts/${post.slug}/`}>{post.title}</a>
             </li>
           ))}
         </ul>

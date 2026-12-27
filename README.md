@@ -116,6 +116,15 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
 - 单篇文章想用不同封面：在后台文章设置里的「封面图」填 `/images/xxx.jpg`，或 frontmatter 写 `cover: /images/xxx.jpg`。
 - 文字层自带暗色渐变遮罩保证可读性；深色模式自动适配。
 
+## 混合内容模式（git MDX + Halo 后台）
+
+- 文章有两个来源，构建时自动合并、按发布日期倒序：
+  - `src/content/posts/` 下的 MDX/Markdown（支持 KaTeX 公式、`<ParabolaPlayground />` 等交互组件）
+  - 沙盒上 Halo 2 后台里 **已发布且公开** 的文章（`HALO_API` 指向 `https://t-cgzzm2e6.go.altare.global`，即 `src/lib/posts.ts` 拉取 `api.content.halo.run` 的公开 API）
+- Halo 后台：`https://t-cgzzm2e6.go.altare.global/console`；发布后由 GitHub Actions 的 10 分钟定时构建同步上线（也可手动触发）
+- 线上构建设置 `STRICT_HALO=1`：Halo 拉不到时构建失败、保留上一次成功部署，不会静默丢文章；本地 `npm run build` 拉不到则只构建 git 文章
+- Halo 输出是渲染后的 HTML，会去掉内联 `<style>/<script>` 并把 `/upload/...` 补成 Halo 的绝对地址；MDX 交互组件只适用于 git 文章
+
 ## 在线编辑（Sveltia CMS）
 
 后台在 `/admin/`，例如 `https://qwplook-blog.pages.dev/admin/`（正式域名生效后为 `https://qwplook.pu.gy/admin/`）。

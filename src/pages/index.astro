@@ -1,12 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageBanner from '../components/PageBanner.astro';
-import { getCollection } from 'astro:content';
+import { getAllPosts } from '../lib/posts';
 import { BACKGROUNDS, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
-const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = await getAllPosts();
 const recent = posts.slice(0, 5);
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
@@ -28,13 +26,13 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
       {
         recent.map((post) => (
           <li>
-            <a class="post-card" href={`/posts/${post.id}/`}>
-              <div class="post-card-title">{post.data.title}</div>
+            <a class="post-card" href={`/posts/${post.slug}/`}>
+              <div class="post-card-title">{post.title}</div>
               <div class="post-card-meta">
-                {fmt(post.data.pubDate)}
-                {post.data.tags.length > 0 && ` · ${post.data.tags.join(' / ')}`}
+                {fmt(post.pubDate)}
+                {post.tags.length > 0 && ` · ${post.tags.join(' / ')}`}
               </div>
-              {post.data.description && <p>{post.data.description}</p>}
+              {post.description && <p>{post.description}</p>}
             </a>
           </li>
         ))

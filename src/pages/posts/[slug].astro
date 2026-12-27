@@ -1,5 +1,6 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { getAllPosts } from '../../lib/posts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageBanner from '../../components/PageBanner.astro';
 import Comments from '../../components/Comments.astro';
@@ -7,43 +8,39 @@ import { BACKGROUNDS, SITE_TITLE } from '../../consts';
 import 'katex/dist/katex.min.css';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
-}
-
-interface Props {
-  post: CollectionEntry<'posts'>;
+  const posts = await getAllPosts();
+  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const PostContent = post.source === 'git' ? (await render(post.entry)).Content : null;
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
 const artalkServer = import.meta.env.PUBLIC_ARTALK_SERVER as string | undefined;
-const cover = post.data.cover?.trim() || BACKGROUNDS.post?.trim() || '';
+const cover = post.cover?.trim() || BACKGROUNDS.post?.trim() || '';
 ---
 
-<BaseLayout title={post.data.title} description={post.data.description}>
+<BaseLayout title={post.title} description={post.description}>
   <article>
     {
       cover ? (
-        <PageBanner title={post.data.title} image={cover}>
+        <PageBanner title={post.title} image={cover}>
           <div class="post-banner-meta">
-            <time datetime={post.data.pubDate.toISOString()}>{fmt(post.data.pubDate)}</time>
-            {post.data.tags.length > 0 && ` · ${post.data.tags.join(' / ')}`}
+            <time datetime={post.pubDate.toISOString()}>{fmt(post.pubDate)}</time>
+            {post.tags.length > 0 && ` · ${post.tags.join(' / ')}`}
           </div>
         </PageBanner>
       ) : (
         <header class="post-header">
-          <h1>{post.data.title}</h1>
+          <h1>{post.title}</h1>
           <div class="post-meta">
-            <time datetime={post.data.pubDate.toISOString()}>{fmt(post.data.pubDate)}</time>
-            {post.data.tags.length > 0 && ` · ${post.data.tags.join(' / ')}`}
+            <time datetime={post.pubDate.toISOString()}>{fmt(post.pubDate)}</time>
+            {post.tags.length > 0 && ` · ${post.tags.join(' / ')}`}
           </div>
         </header>
       )
     }
     <div class="prose">
-      <Content />
+      {post.source === 'git' ? PostContent && <PostContent /> : <Fragment set:html={post.html} />}
     </div>
     <Comments server={artalkServer} site={SITE_TITLE} />
   </article>
