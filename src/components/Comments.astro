@@ -29,17 +29,24 @@ const enabled = Boolean(server && server.trim());
   if (el) {
     const status = document.getElementById('artalk-status');
     try {
+      // 严格跟随站点自己的主题（html[data-theme]），不用系统的 prefers-color-scheme，
+      // 否则浏览器是深色而站点手动切到浅色时，Artalk 会用深色文字配浅色背景，评论几乎看不见
+      const isDark = () => document.documentElement.dataset.theme === 'dark';
       const artalk = new Artalk({
         el: '#artalk-comments',
         server: el.dataset.server ?? '',
         site: el.dataset.site ?? '我的博客',
         pageKey: location.pathname,
         pageTitle: document.title,
-        darkMode: 'inherit',
+        darkMode: isDark(),
       });
       // 组件实例化成功就移除“加载中”，加载失败会由 Artalk 自身提示
-      void artalk;
       status?.remove();
+      // 点右上角 ◐ 切换深浅色时，评论区跟着变
+      new MutationObserver(() => artalk.setDarkMode(isDark())).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
     } catch (err) {
       if (status) status.textContent = '评论加载失败，稍后刷新再试。';
       console.error('[artalk]', err);

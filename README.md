@@ -68,13 +68,13 @@ import ParabolaPlayground from '../../components/ParabolaPlayground.astro';
 
 ## 要改的地方
 
-| 改什么 | 在哪 |
-| --- | --- |
-| 博客名字 | `src/layouts/BaseLayout.astro` 的 `siteTitle`，以及 `index.astro`、`about.astro`、`rss.xml.js` |
-| 正式域名 | `astro.config.mjs` 的 `site` |
-| 导航栏 | `BaseLayout.astro` 的 `nav` 数组 |
-| 主题色 / 字体 | `src/styles/global.css` 的 `:root` 变量 |
-| 关于页内容 | `src/pages/about.astro` |
+| 改什么      | 在哪                                                                                       |
+| -------- | ---------------------------------------------------------------------------------------- |
+| 博客名字     | `src/layouts/BaseLayout.astro` 的 `siteTitle`，以及 `index.astro`、`about.astro`、`rss.xml.js` |
+| 正式域名     | `astro.config.mjs` 的 `site`                                                              |
+| 导航栏      | `BaseLayout.astro` 的 `nav` 数组                                                            |
+| 主题色 / 字体 | `src/styles/global.css` 的 `:root` 变量                                                     |
+| 关于页内容    | `src/pages/about.astro`                                                                  |
 
 ## 部署（三选一，静态产物同一份）
 
@@ -102,14 +102,14 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
 
 在后台「**站点设置 → 外观与背景图**」里直接填写各位置图片路径（保存后自动部署）；数据存放在 `src/data/site.json`，`src/consts.ts` 只是转发导出。每个键的位置与默认文件：
 
-| 键 | 位置 | 默认文件 |
-| --- | --- | --- |
-| `site` | 整站固定底图（淡色铺底，默认关闭） | 空字符串 |
-| `home` | 首页顶部大图 | `public/images/bg/home.jpg` |
-| `articles` | 文章列表页顶部 | `public/images/bg/articles.jpg` |
-| `post` | 文章详情页默认封面（文章 frontmatter 的 `cover` 优先） | `public/images/bg/post.jpg` |
-| `photos` | 相册页顶部 | `public/images/bg/photos.jpg` |
-| `about` | 关于页顶部 | `public/images/bg/about.jpg` |
+| 键          | 位置                                     | 默认文件                            |
+| ---------- | -------------------------------------- | ------------------------------- |
+| `site`     | 整站固定底图（淡色铺底，默认关闭）                      | 空字符串                            |
+| `home`     | 首页顶部大图                                 | `public/images/bg/home.jpg`     |
+| `articles` | 文章列表页顶部                                | `public/images/bg/articles.jpg` |
+| `post`     | 文章详情页默认封面（文章 frontmatter 的 `cover` 优先） | `public/images/bg/post.jpg`     |
+| `photos`   | 相册页顶部                                  | `public/images/bg/photos.jpg`   |
+| `about`    | 关于页顶部                                  | `public/images/bg/about.jpg`    |
 
 - 换图最省事：**直接用同名文件覆盖 `public/images/bg/` 里的图片**（建议宽度 1600–2000px、横图）。
 - 或改 `src/data/site.json`（等价于后台「站点设置 → 外观与背景图」；文件放 `public/images/` 下，写 `/images/xxx.jpg`；留空 `''` 则退回渐变色）。
@@ -166,16 +166,16 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
 3. 「文章 → New」写新文章（标题 / 摘要 / 日期 / 标签 / 草稿 / 正文），编辑器里可上传图片（存入 `public/images/`，正文用 `/images/文件名` 引用，并自动出现在相册页；上传前建议把长边缩到 1600px 左右），点 **Publish** 即提交到 `main`。
 4. GitHub Actions（`.github/workflows/deploy-pages.yml`）随后自动构建并部署到 Cloudflare Pages，约 1–2 分钟生效；也可在仓库 Actions 页手动触发。
 
-> 自动部署依赖仓库 Secrets：`CLOUDFLARE_API_TOKEN`（带 Cloudflare Pages: Edit 权限的 API Token）与 `CLOUDFLARE_ACCOUNT_ID`。
+> 自动部署依赖仓库 Secrets：`CLOUDFLARE_API_TOKEN`（带 Cloudflare Pages: Edit 权限的 API Token）与 `CLOUDFLARE_ACCOUNT_ID`。  
 > 配置文件在 `public/admin/config.yml`，CMS 脚本已本地化到 `public/admin/sveltia-cms.js`（不依赖外网 CDN）。
 
 ## 后端（可选：评论 + 统计）
 
 前端是纯静态站；评论与统计跑在 Altare 沙箱上，经 **Altare Tunnel**（`altr tunnel <端口>`）暴露成 `https://<随机名>.go.altare.global`，前端通过两个环境变量接入，不填则不显示评论、不加载统计脚本，正文不受后端影响。
 
-| 环境变量 | 含义 | 示例 |
-| --- | --- | --- |
-| `PUBLIC_ARTALK_SERVER` | Artalk 评论后端地址（无尾斜杠） | `https://xxx.go.altare.global` |
+| 环境变量                     | 含义                     | 示例                             |
+| ------------------------ | ---------------------- | ------------------------------ |
+| `PUBLIC_ARTALK_SERVER`   | Artalk 评论后端地址（无尾斜杠）    | `https://xxx.go.altare.global` |
 | `PUBLIC_GOATCOUNTER_URL` | GoatCounter 统计地址（无尾斜杠） | `https://yyy.go.altare.global` |
 
 本地开发：复制 `.env.example` 为 `.env` 填值；Cloudflare Pages：在项目 Settings → Variables and Secrets 里加同名变量后重新部署。
@@ -188,3 +188,4 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
 - 搜索：Pagefind（构建后自动建索引，零后端）
 - 统计：GoatCounter / Umami
 - 标签页、分页、友链、留言板
+
