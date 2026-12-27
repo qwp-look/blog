@@ -128,6 +128,18 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
 - **Halo 文章里嵌交互组件**：单独一行写 `[[embed:parabola]]`，构建时会替换成指向 `/embed/parabola/` 的自适应 iframe（抛物线演示）；以后新增组件只需在 `src/pages/embed/` 加页面即可复用同一语法
 - git 的 MDX 文章继续支持 `<ParabolaPlayground />` 导入式嵌入与构建期 KaTeX；Halo 里是渲染后的 HTML，不执行 MDX
 
+## 双向同步（Halo ⇄ GitHub）
+
+沙盒上常驻 `halo-sync` 服务（`scripts/halo-sync.py`，supervisord 管理，每 3 分钟自动轮询一次；`/admin/` 右下角有「⟳ 立即同步」按钮）：
+
+- **Halo → Git**：Halo 里发布/修改的文章自动导出为 `src/content/posts/<slug>.md`（含 `[[embed:parabola]]` 时生成 `.mdx` 并换成 `<ParabolaPlayground />` + import），通过 GitHub API 提交并触发重建
+- **Git → Halo**：git 里新增/修改的 `.md/.mdx` 自动在 Halo 创建/更新文章（`draft: true` ↔ Halo 草稿；`<ParabolaPlayground />` → `[[embed:parabola]]`；标签按名称匹配，缺失的自动创建）
+- **变更判定**：两侧上次同步时的内容哈希记在沙盒 `/var/lib/blog/sync-state.json`；只有一侧变化就同步到另一侧；两侧同时变化（或首次相遇且不同）时以 Halo 为准并标注冲突
+- **前台去重**：构建时如果某个 Halo 文章的 slug 已有对应的 git 文件，跳过 Halo 副本，只渲染 git 版本（交互组件、公式走 git 渲染路径）
+- **删除不自动同步**：任一侧删除只会记录提示，避免误删
+- 手动触发：`curl -X POST https://t-cgzzm2e6.go.altare.global/sync/run`；状态：`GET .../sync/status`；服务日志 `/var/log/blog/halo-sync.out.log`
+- 凭据：GitHub token 在沙盒 `/etc/blog/github.env`；Halo 用管理员账号密码自动登录
+
 ## 在线编辑（Sveltia CMS）
 
 后台在 `/admin/`，例如 `https://qwplook-blog.pages.dev/admin/`（正式域名生效后为 `https://qwplook.pu.gy/admin/`）。

@@ -50,6 +50,32 @@
         transform: translateY(-2px);
         box-shadow: 0 12px 28px rgba(79, 140, 255, 0.5);
       }
+      .sync-btn {
+        position: fixed;
+        right: 18px;
+        bottom: 70px;
+        z-index: 2147483000;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #10b981, #0ea5e9);
+        color: #fff !important;
+        font: 600 14px/1 system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(16, 185, 129, 0.38);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+      .sync-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(16, 185, 129, 0.5);
+      }
+      .sync-btn:disabled {
+        opacity: 0.75;
+        cursor: wait;
+      }
     </style>
   </head>
   <body>
@@ -60,6 +86,46 @@
     <a class="halo-link" href="https://t-cgzzm2e6.go.altare.global/console" target="_blank" rel="noopener">
       Halo 后台 ↗
     </a>
+    <button class="sync-btn" id="sync-btn" type="button" title="立即在 Halo 与 GitHub 之间双向同步文章">
+      ⟳ 立即同步
+    </button>
+    <script>
+      (() => {
+        const btn = document.getElementById('sync-btn');
+        const original = btn.textContent;
+        let timer = null;
+        const show = (text) => {
+          btn.textContent = text;
+          clearTimeout(timer);
+          timer = setTimeout(() => (btn.textContent = original), 6000);
+        };
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          btn.textContent = '同步中…';
+          try {
+            const res = await fetch('https://t-cgzzm2e6.go.altare.global/sync/run', { method: 'POST' });
+            const data = await res.json();
+            if (data.busy) {
+              show('正在同步，请稍候…');
+            } else if (data.ok === false || (data.errors && data.errors.length && !(data.actions || []).length)) {
+              show('✗ 同步异常');
+              alert('同步提示：\n' + (data.errors || ['未知错误']).join('\n'));
+            } else if (data.actions && data.actions.length) {
+              show('✓ 已同步 ' + data.actions.length + ' 项');
+              alert('同步完成，已触发自动部署（约 1 分钟上线）：\n' + data.actions.join('\n') + (data.errors && data.errors.length ? '\n\n提示：\n' + data.errors.join('\n') : ''));
+            } else {
+              show('✓ 已是最新');
+              if (data.errors && data.errors.length) alert('提示：\n' + data.errors.join('\n'));
+            }
+          } catch (err) {
+            show('✗ 同步失败');
+            console.error(err);
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      })();
+    </script>
     <script src="./sveltia-cms.js"></script>
   </body>
 </html>

@@ -70,7 +70,9 @@ async function fetchHaloPosts(gitSlugs: Set<string>): Promise<HaloPost[]> {
       const d = (await detailRes.json()) as any;
       const spec = d.spec ?? {};
       const slugRaw = String(spec.slug || name);
-      const slug = gitSlugs.has(slugRaw) ? `halo-${slugRaw}` : slugRaw;
+      // 已经同步到 git 的文章以 git 版本为准（Halo 里的副本不再重复渲染，避免同一篇文章出现两次）
+      if (gitSlugs.has(slugRaw)) continue;
+      const slug = slugRaw;
       const html = cleanHaloHtml(String(d.content?.content ?? ''));
       const excerpt = String(spec.excerpt?.raw ?? d.status?.excerpt ?? '').trim();
       const tags = ((d.tags ?? []) as any[]).map((t) => String(t?.spec?.displayName ?? '')).filter(Boolean);
