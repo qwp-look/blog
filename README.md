@@ -123,7 +123,10 @@ scp -P 29406 -r dist/* root@us-dal03.altare.global:/var/www/blog/
   - 沙盒上 Halo 2 后台里 **已发布且公开** 的文章（`HALO_API` 指向 `https://t-cgzzm2e6.go.altare.global`，即 `src/lib/posts.ts` 拉取 `api.content.halo.run` 的公开 API）
 - Halo 后台：`https://t-cgzzm2e6.go.altare.global/console`；发布后由 GitHub Actions 的 10 分钟定时构建同步上线（也可手动触发）
 - 线上构建设置 `STRICT_HALO=1`：Halo 拉不到时构建失败、保留上一次成功部署，不会静默丢文章；本地 `npm run build` 拉不到则只构建 git 文章
-- Halo 输出是渲染后的 HTML，会去掉内联 `<style>/<script>` 并把 `/upload/...` 补成 Halo 的绝对地址；MDX 交互组件只适用于 git 文章
+- Halo 输出是渲染后的 HTML，会去掉内联 `<style>/<script>` 并把 `/upload/...` 补成 Halo 的绝对地址
+- **Halo 文章里写公式**：直接写 `$...$`、`$$...$$`、`\(...\)`、`\[...\]`，页面加载后用 KaTeX auto-render 渲染（`$` 两侧建议留空格，避免与普通文字里的美元符号冲突；代码块内不渲染）
+- **Halo 文章里嵌交互组件**：单独一行写 `[[embed:parabola]]`，构建时会替换成指向 `/embed/parabola/` 的自适应 iframe（抛物线演示）；以后新增组件只需在 `src/pages/embed/` 加页面即可复用同一语法
+- git 的 MDX 文章继续支持 `<ParabolaPlayground />` 导入式嵌入与构建期 KaTeX；Halo 里是渲染后的 HTML，不执行 MDX
 
 ## 在线编辑（Sveltia CMS）
 

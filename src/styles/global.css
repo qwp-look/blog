@@ -415,6 +415,20 @@ main.container {
   padding: 4px 0;
 }
 
+/* Halo 文章里的 [[embed:xxx]] 交互组件 iframe */
+.prose .embed-widget {
+  margin: 1.6em 0;
+}
+
+.prose .embed-widget iframe {
+  display: block;
+  width: 100%;
+  height: 520px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
 /* ---------- image backgrounds / banners ---------- */
 
 .site-bg {

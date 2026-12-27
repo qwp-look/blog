@@ -1,0 +1,46 @@
+---
+import '../../styles/global.css';
+import ParabolaPlayground from '../../components/ParabolaPlayground.astro';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>抛物线交互演示</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 10px;
+        background: transparent;
+      }
+      .embed-shell {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      .embed-shell :global(.playground) {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="embed-shell">
+      <ParabolaPlayground />
+    </div>
+    <script is:inline>
+      // 把内容高度告诉父页面，父页面据此调整 iframe 高度
+      (() => {
+        const send = () => {
+          try {
+            parent.postMessage({ type: 'embed-height', height: document.documentElement.scrollHeight }, '*');
+          } catch (_) {}
+        };
+        new ResizeObserver(send).observe(document.body);
+        window.addEventListener('load', send);
+        send();
+      })();
+    </script>
+  </body>
+</html>

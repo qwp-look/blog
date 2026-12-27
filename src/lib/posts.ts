@@ -35,11 +35,16 @@ function stripTags(html: string): string {
 
 /** 清理 Halo 输出：去掉内联 style/script，并把 /upload/ 相对资源地址补成 Halo 的绝对地址 */
 function cleanHaloHtml(html: string): string {
+  const embed = (name: string) =>
+    `<div class="embed-widget"><iframe src="/embed/${name}/" title="${name} 交互组件" loading="lazy"></iframe></div>`;
   return html
     .replace(/<style[\s\S]*?<\/style>/gi, '')
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/(src|href)="(\/upload\/[^"]*)"/g, `$1="${HALO_API}$2"`)
-    .replace(/(src|href)='(\/upload\/[^']*)'/g, `$1='${HALO_API}$2'`);
+    .replace(/(src|href)='(\/upload\/[^']*)'/g, `$1='${HALO_API}$2'`)
+    // Halo 正文里单独一行的 [[embed:parabola]] 会变成对应的交互组件 iframe
+    .replace(/<p>\s*\[\[embed:([a-z0-9-]+)\]\]\s*<\/p>/gi, (_, name: string) => embed(name))
+    .replace(/\[\[embed:([a-z0-9-]+)\]\]/gi, (_, name: string) => embed(name));
 }
 
 async function fetchHaloPosts(gitSlugs: Set<string>): Promise<HaloPost[]> {

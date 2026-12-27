@@ -39,9 +39,35 @@ const cover = post.cover?.trim() || BACKGROUNDS.post?.trim() || '';
         </header>
       )
     }
-    <div class="prose">
+    <div class="prose" data-source={post.source}>
       {post.source === 'git' ? PostContent && <PostContent /> : <Fragment set:html={post.html} />}
     </div>
     <Comments server={artalkServer} site={SITE_TITLE} />
   </article>
+
+  <script>
+    // Halo 文章里的 $公式$ / $$公式$$ 在浏览器端用 KaTeX 渲染（git 的 MDX 文章构建时已由 rehype-katex 处理）
+    import renderMathInElement from 'katex/dist/contrib/auto-render.mjs';
+    const haloProse = document.querySelector<HTMLElement>('.prose[data-source="halo"]');
+    if (haloProse) {
+      renderMathInElement(haloProse, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true },
+        ],
+        throwOnError: false,
+        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option'],
+      });
+    }
+    // 交互组件 iframe 自适应高度（由 /embed/ 页面 postMessage 上报）
+    window.addEventListener('message', (e) => {
+      const data = e.data as { type?: string; height?: number } | null;
+      if (!data || data.type !== 'embed-height' || typeof data.height !== 'number') return;
+      document.querySelectorAll<HTMLIFrameElement>('.embed-widget iframe').forEach((f) => {
+        if (f.contentWindow === e.source) f.style.height = `${Math.max(260, data.height)}px`;
+      });
+    });
+  </script>
 </BaseLayout>

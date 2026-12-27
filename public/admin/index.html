@@ -29,6 +29,27 @@
       body:has(.app-shell) #cms-loading {
         display: none;
       }
+      .halo-link {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 2147483000;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #4f8cff, #8b5cf6);
+        color: #fff !important;
+        font: 600 14px/1 system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        text-decoration: none !important;
+        box-shadow: 0 8px 24px rgba(79, 140, 255, 0.38);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+      .halo-link:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(79, 140, 255, 0.5);
+      }
     </style>
   </head>
   <body>
@@ -36,6 +57,9 @@
       <p>正在加载编辑器…</p>
       <p class="slow">加载时间有点长，请检查网络后刷新页面。</p>
     </div>
+    <a class="halo-link" href="https://t-cgzzm2e6.go.altare.global/console" target="_blank" rel="noopener">
+      Halo 后台 ↗
+    </a>
     <script src="./sveltia-cms.js"></script>
   </body>
 </html>
